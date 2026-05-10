@@ -1,0 +1,1603 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<!DOCTYPE HTML>
+<html lang="ko">
+<head>
+<title>국가철도공단</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
+<meta http-equiv="Expires" content="0">
+<meta http-equiv="Pragma" content="no-cache">
+<link rel="shortcut icon" href="https://kr.or.kr/images/common/kr.ico" />
+<link rel="stylesheet" type="text/css" href="/css/base.css">
+<link rel="stylesheet" type="text/css" href="/css/sub.css">
+<link rel="stylesheet" type="text/css" href="/css/jquery-ui-1.11.4.custom.min.css" />
+<script type="text/javascript" src="/js/jquery-1.12.0.min.js"></script>
+<script type="text/javascript" src="/js/jquery-ui-1.11.4.custom.min.js"></script>
+<script type="text/javascript" src="/js/ebid.custom.js"></script>
+<script type="text/javascript" src="/js/ebid.bid.js"></script>
+<script type="text/javascript" src="/js/common/util/Notification.js"></script>
+<script type="text/javascript" src="/js/common/util/CmmUtl.js"></script>
+<script type="text/javascript" src="/js/moment.min.js"></script>
+<!-- 파일 업로드 관련 -->
+<script type="text/javascript" src="/js/common/util/MultiFile.js"></script>
+<!-- 파일 업로드 관련 -->
+<script type="text/javaScript">
+	function menuAllView(flag) {
+		if (flag == "D") {
+			if (!$(".all_menu_bg").hasClass('active')) {
+				$(".all_menu").slideDown("fast");
+				$(".all_menu_bg").addClass('active');
+				$(".all_menu_bg").show();
+			}			
+		} else if (flag == 'U') {
+			$(".all_menu").slideUp("fast");
+			$(".all_menu_bg").removeClass('active');
+			$(".all_menu_bg").hide();
+		} else {
+			if ($(".all_menu_bg").hasClass('active')) {
+				$(".all_menu").slideToggle("fast");
+				$(".all_menu_bg").removeClass('active');
+				$(".all_menu_bg").hide();
+			}
+			else {
+				$(".all_menu").slideToggle("fast");
+				$(".all_menu_bg").addClass('active');
+				$(".all_menu_bg").show();
+			}
+		}
+	}
+	//서버시간 경고창 활성화
+	function serverTimeView() {
+		
+		var expdate = new Date();
+	    // 기본적으로 1일동안 기억하게 함. 일수를 조절하려면 * 1에서 숫자를 조절하면 됨	    
+		expdate.setTime(expdate.getTime() + 1000 * 3600 * 24 * 1); // 1일
+		//expdate.setTime(expdate.getTime() - 1); // 쿠키 삭제조건
+		setCookie("sTviewFlag", "N", expdate)
+		
+		$(".server_time_arm").fadeToggle("fast");
+		
+	}
+	//금일개찰현황 표시창 활성화
+	function todayJobView() {
+		
+		var tJviewFlag = getCookie("tJviewFlag");
+		
+		if (tJviewFlag == "" || tJviewFlag == "Y") {
+			tJviewFlag = "N";
+		} else if (tJviewFlag == "N") {
+			tJviewFlag = "Y";
+		}
+		
+		var expdate = new Date();
+	    // 기본적으로 1일동안 기억하게 함. 일수를 조절하려면 * 1에서 숫자를 조절하면 됨	    
+		expdate.setTime(expdate.getTime() + 1000 * 3600 * 24 * 1); // 1일
+		//expdate.setTime(expdate.getTime() - 1); // 쿠키 삭제조건
+		setCookie("tJviewFlag", tJviewFlag, expdate)
+		
+		$(".todayjob").fadeToggle("fast");
+	}
+	
+	//로그아웃
+	function actionLogout() {
+		if (confirm("로그아웃 하시겠습니까?")) {
+			document.loginForm.action = "/uat/uia/actionLogout.do";
+			document.loginForm.submit();
+		}
+		
+	}
+</script>
+<style>
+p.server_time2 {transition:all 0.5s linear; -webkit-transition:all 0.5s linear; position:fixed; width:100%; top:-100px; left:0; text-align:center; font-size:40px !important; line-height:62px; z-index:20000; background-image:none !important; height:96px !important;}
+</style>
+
+
+
+</head>
+<body style="width:100%; min-width:980px;">
+<header>
+  <h1><a href="/"><img src="/images/common/logo.png" alt="국가철도공단 전자조달시스템"  ></a></h1>
+  <nav class="GNB">
+    <ul>
+    	
+    	
+    	
+    		
+			
+    		
+				<li onmouseover="menuView(1, this);" onmouseout="menuView(0);">
+					<a class="" href="/bid/anc/bidAncList.do?menuNo=14000">입찰관리</a>
+			
+			
+			
+			
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+					<div class="GNB_sub_menu" style="left:-20px; width:220px; display:none;">
+						<ul>
+			
+			
+			
+							<li><a href="/bid/anc/bidAncList.do?menuNo=14000">입찰공고서</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+						</ul>
+					</div>		
+				</li>
+			
+			
+    		
+				<li onmouseover="menuView(1, this);" onmouseout="menuView(0);">
+					<a class="" href="/ctr/cdc/contractComptDocList.do?menuNo=21000">계약관리</a>
+			
+			
+			
+			
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+					<div class="GNB_sub_menu" style="left:-20px; width:220px; display:none;">
+						<ul>
+			
+			
+			
+							<li><a href="/ctr/cdc/contractComptDocList.do?menuNo=21000">계약서조회(완료)</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+			
+			
+							<li><a href="/job/spl/splDataList.do?menuNo=22000">단순데이터변경</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+						</ul>
+					</div>		
+				</li>
+			
+			
+    		
+				<li onmouseover="menuView(1, this);" onmouseout="menuView(0);">
+					<a class="" href="/bil/adv/billAdvList.do?menuNo=31000">청구관리</a>
+			
+			
+			
+			
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+					<div class="GNB_sub_menu" style="left:-20px; width:220px; display:none;">
+						<ul>
+			
+			
+			
+							<li><a href="/bil/adv/billAdvList.do?menuNo=31000">선금청구조회(완료)</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+			
+			
+							<li><a href="/bil/pec/billPecList.do?menuNo=32000">기성(준공/물품)대금청구조회(완료)</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+						</ul>
+					</div>		
+				</li>
+			
+			
+    		
+				<li onmouseover="menuView(1, this);" onmouseout="menuView(0);">
+					<a class="" href="/est/req/estReqList.do?menuNo=40100">공개견적</a>
+			
+			
+			
+			
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+					<div class="GNB_sub_menu" style="left:-20px; width:220px; display:none;">
+						<ul>
+			
+			
+			
+							<li><a href="/est/req/estReqList.do?menuNo=40100">견적요청리스트(완료)</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+						</ul>
+					</div>		
+				</li>
+			
+			
+    		
+				<li onmouseover="menuView(1, this);" onmouseout="menuView(0);">
+					<a class="" href="/ent/inf/entInfInsertFrmT.do?menuNo=54000">업체정보</a>
+			
+			
+			
+			
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+					<div class="GNB_sub_menu" style="left:-20px; width:220px; display:none;">
+						<ul>
+			
+			
+			
+							<li><a href="/ent/inf/entInfInsertFrmT.do?menuNo=54000">자기정보조회/수정</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+			
+			
+							<li><a href="/ent/inf/entBillList.do?menuNo=55000">지급계좌관리</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+			
+			
+							<li><a href="/ent/edb/entEdbDetailT.do?menuNo=56100">업체정보DB화</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+						</ul>
+					</div>		
+				</li>
+			
+			
+    		
+				<li onmouseover="menuView(1, this);" onmouseout="menuView(0);">
+					<a class="" href="/spt/bbs/noticeList.do?menuNo=61000">고객지원</a>
+			
+			
+			
+			
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+					<div class="GNB_sub_menu" style="left:-20px; width:220px; display:none;">
+						<ul>
+			
+			
+			
+							<li><a href="/spt/bbs/noticeList.do?menuNo=61000">공지사항</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+			
+			
+							<li><a href="/spt/bbs/evalList.do?menuNo=66000">심사결과</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+			
+			
+							<li><a href="/spt/bbs/qnaList.do?menuNo=62000">Q&A</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+			
+			
+							<li><a href="/spt/bbs/faqList.do?menuNo=63000">FAQ</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+			
+			
+							<li><a href="/spt/bbs/pdsList.do?menuNo=64000">자료실</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+			
+			
+							<li><a href="/spt/cst/msgList.do?menuNo=65000">받은메시지함</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+			
+			
+							<li><a href="/spt/bbs/bidCloseList.do?menuNo=63100">입찰마감현황</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+			
+			
+							<li><a href="/spt/cst/officerList.do?menuNo=64100">담당자안내</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+						</ul>
+					</div>		
+				</li>
+			
+			
+    		
+				<li onmouseover="menuView(1, this);" onmouseout="menuView(0);">
+					<a class="" href="/job/cart/todoCartList.do?menuNo=70100">나의업무</a>
+			
+			
+			
+			
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+					<div class="GNB_sub_menu" style="left:-20px; width:220px; display:none;">
+						<ul>
+			
+			
+			
+							<li><a href="/job/cart/todoCartList.do?menuNo=70100">관심입찰등록</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+			
+			
+							<li><a href="/job/bid/bidList.do?menuNo=70200">입찰관리</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+			
+			
+							<li><a href="/job/ctr/contractManageList.do?menuNo=70300">계약관리</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+			
+			
+							<li><a href="/job/bil/billMng.do?menuNo=70400">청구관리</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+			
+			
+							<li><a href="/job/est/openEstList.do?menuNo=70500">공개견적</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+			
+			
+							<li><a href="/job/pst/preStnrdList.do?menuNo=70550">사전규격공개</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+			
+			
+							<li><a href="/job/spl/splDataList.do?menuNo=70600">단순데이터변경</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+    		
+			
+    		
+			
+			
+			
+			
+							<li><a href="/job/pja/pjaOpenEstList.do?menuNo=8000">안전점검</a></li>
+			
+			
+			
+			
+			
+		
+		
+    	
+		
+    	
+		
+    	
+		
+    	
+		
+    	
+		
+    	
+		
+    	
+		
+    	
+		
+    	
+		
+    	
+		
+    	
+		
+    	
+		
+		
+    </ul>
+  </nav>
+  <a class="MenuAll_btn" href="javascript:menuAllView('T');">전체메뉴</a>
+  <article class="all_menu" style="display:none;">
+  	<ul>
+  		
+  		
+			<li><a href="/bid/anc/bidAncList.do?menuNo=14000">입찰관리</a>	
+			
+			
+				<ul>
+			
+						
+			
+		
+		
+  		
+			<li><a href="/bid/anc/bidAncList.do?menuNo=14000">입찰공고서</a>	
+			
+			
+			
+				</li></ul></i>
+						
+			
+		
+		
+  		
+			<li><a href="/ctr/cdc/contractComptDocList.do?menuNo=21000">계약관리</a>	
+			
+			
+				<ul>
+			
+						
+			
+		
+		
+  		
+			<li><a href="/ctr/cdc/contractComptDocList.do?menuNo=21000">계약서조회(완료)</a>	
+			
+				</li>
+			
+			
+						
+			
+		
+		
+  		
+			<li><a href="/job/spl/splDataList.do?menuNo=22000">단순데이터변경</a>	
+			
+			
+			
+				</li></ul></i>
+						
+			
+		
+		
+  		
+			<li><a href="/bil/adv/billAdvList.do?menuNo=31000">청구관리</a>	
+			
+			
+				<ul>
+			
+						
+			
+		
+		
+  		
+			<li><a href="/bil/adv/billAdvList.do?menuNo=31000">선금청구조회(완료)</a>	
+			
+				</li>
+			
+			
+						
+			
+		
+		
+  		
+			<li><a href="/bil/pec/billPecList.do?menuNo=32000">기성(준공/물품)대금청구조회(완료)</a>	
+			
+			
+			
+				</li></ul></i>
+						
+			
+		
+		
+  		
+			<li><a href="/est/req/estReqList.do?menuNo=40100">공개견적</a>	
+			
+			
+				<ul>
+			
+						
+			
+		
+		
+  		
+			<li><a href="/est/req/estReqList.do?menuNo=40100">견적요청리스트(완료)</a>	
+			
+			
+			
+				</li></ul></i>
+						
+			
+		
+		
+  		
+			<li><a href="/ent/inf/entInfInsertFrmT.do?menuNo=54000">업체정보</a>	
+			
+			
+				<ul>
+			
+						
+			
+		
+		
+  		
+			<li><a href="/ent/inf/entInfInsertFrmT.do?menuNo=54000">자기정보조회/수정</a>	
+			
+				</li>
+			
+			
+						
+			
+		
+		
+  		
+			<li><a href="/ent/inf/entBillList.do?menuNo=55000">지급계좌관리</a>	
+			
+				</li>
+			
+			
+						
+			
+		
+		
+  		
+			<li><a href="/ent/edb/entEdbDetailT.do?menuNo=56100">업체정보DB화</a>	
+			
+			
+			
+				</li></ul></i>
+						
+			
+		
+		
+  		
+			<li><a href="/spt/bbs/noticeList.do?menuNo=61000">고객지원</a>	
+			
+			
+				<ul>
+			
+						
+			
+		
+		
+  		
+			<li><a href="/spt/bbs/noticeList.do?menuNo=61000">공지사항</a>	
+			
+				</li>
+			
+			
+						
+			
+		
+		
+  		
+			<li><a href="/spt/bbs/evalList.do?menuNo=66000">심사결과</a>	
+			
+				</li>
+			
+			
+						
+			
+		
+		
+  		
+			<li><a href="/spt/bbs/qnaList.do?menuNo=62000">Q&amp;A</a>	
+			
+				</li>
+			
+			
+						
+			
+		
+		
+  		
+			<li><a href="/spt/bbs/faqList.do?menuNo=63000">FAQ</a>	
+			
+				</li>
+			
+			
+						
+			
+		
+		
+  		
+			<li><a href="/spt/bbs/pdsList.do?menuNo=64000">자료실</a>	
+			
+				</li>
+			
+			
+						
+			
+		
+		
+  		
+			<li><a href="/spt/cst/msgList.do?menuNo=65000">받은메시지함</a>	
+			
+				</li>
+			
+			
+						
+			
+		
+		
+  		
+			<li><a href="/spt/bbs/bidCloseList.do?menuNo=63100">입찰마감현황</a>	
+			
+				</li>
+			
+			
+						
+			
+		
+		
+  		
+			<li><a href="/spt/cst/officerList.do?menuNo=64100">담당자안내</a>	
+			
+			
+			
+				</li></ul></i>
+						
+			
+		
+		
+  		
+			<li><a href="/job/cart/todoCartList.do?menuNo=70100">나의업무</a>	
+			
+			
+				<ul>
+			
+						
+			
+		
+		
+  		
+			<li><a href="/job/cart/todoCartList.do?menuNo=70100">관심입찰등록</a>	
+			
+				</li>
+			
+			
+						
+			
+		
+		
+  		
+			<li><a href="/job/bid/bidList.do?menuNo=70200">입찰관리</a>	
+			
+				</li>
+			
+			
+						
+			
+		
+		
+  		
+			<li><a href="/job/ctr/contractManageList.do?menuNo=70300">계약관리</a>	
+			
+				</li>
+			
+			
+						
+			
+		
+		
+  		
+			<li><a href="/job/bil/billMng.do?menuNo=70400">청구관리</a>	
+			
+				</li>
+			
+			
+						
+			
+		
+		
+  		
+			<li><a href="/job/est/openEstList.do?menuNo=70500">공개견적</a>	
+			
+				</li>
+			
+			
+						
+			
+		
+		
+  		
+			<li><a href="/job/pst/preStnrdList.do?menuNo=70550">사전규격공개</a>	
+			
+				</li>
+			
+			
+						
+			
+		
+		
+  		
+			<li><a href="/job/spl/splDataList.do?menuNo=70600">단순데이터변경</a>	
+			
+				</li>
+			
+			
+						
+			
+		
+		
+  		
+			<li><a href="/job/pja/pjaOpenEstList.do?menuNo=8000">안전점검</a>	
+			
+			
+			
+				</li></ul></i>
+						
+			
+		
+		
+  		
+		
+  		
+		
+  		
+		
+  		
+		
+  		
+		
+  		
+		
+  		
+		
+  		
+		
+  		
+		
+  		
+		
+  		
+		
+    </ul>
+  </article>
+  <article class="all_menu_bg" onclick="menuAllView('U');" onmouseover="menuAllView('U');"></article>
+</header>
+<section class="Sub"> 
+<!-- Left S -->
+<section class="Left">
+	<nav class="LNB">
+	  <p class="server_time server_time2"><span class="ymd" style="color:#fff;">2026.04.29</span> &nbsp; <span class="hms">13:57:59</span></p>
+      <p class="server_time server_time1"><span class="ymd" style="color:#fff;">2026.04.29</span> &nbsp; <span class="hms">13:57:59</span></p>
+      <!-- 서버시간 알림 S -->
+      <div class="server_time_arm arm_left_arrow" style="left:235px; top:3px;">
+      	모든 입찰은 서버시간을 기준으로 합니다.
+		<!-- <a href="javascript:serverTimeView();" class="close_btn"><img src="/images/common/closed_btn.png" alt="서버시간 도움말 닫기" /></a> -->
+      </div>      
+      <!-- 서버시간 알림 E -->
+      <ul id="sidemenu">
+      	
+			<li class="M_Lock"><a href="/ctr/cdc/contractComptDocList.do?menuNo=21000"  >계약서조회(완료)</a>	
+			
+				</li>
+			
+			
+						
+			
+		
+			<li ><a href="/job/spl/splDataList.do?menuNo=22000"  >단순데이터변경</a>	
+			
+			
+						
+			
+				
+				</li>
+			
+		
+      </ul>
+    </nav>
+    <!-- 나의업무 S -->
+    <div class="sub_myjob">
+    	
+    	<h3>나의업무현황</h3>
+        <div class="sub_myjob_top">
+        <form name="loginForm" id="loginForm" action ="/uat/uia/actionLogout.do" method="post">
+        	<nobr class="user">
+        		
+                
+                	일진전기 주식회사
+                
+            </nobr> 
+            <button class="btn_t1" id="logout" type="button" onclick="actionLogout();">로그아웃</button>
+		</form>
+        </div>
+        <div class="sub_myjob_cont">
+        	<ul>
+            	<li class="sub_myjob_cont01"><a href="/spt/cst/msgSendFrm.do??menuNo=65000">메시지보내기</a></li>
+				<li class="sub_myjob_cont02"><a href="/spt/cst/msgList.do?menuNo=65000&selectGbn=2">보낸메시지함</a></li>
+                <li class="sub_myjob_cont03"><a href="/spt/cst/msgList.do?menuNo=65000">받은메시지함<span class="fr"><strong>103</strong>건</span></a></li>
+                <li class="sub_myjob_cont04"><a href="/spt/bbs/qnaList.do?menuNo=62000">Q&amp;A질의<span class="fr"><strong>424</strong>건</span></a></li>
+            </ul>
+            <!-- 금일개찰현황 목록이 존재할 경우 활성화 S -->
+            
+            <!-- 금일개찰현황 목록이 존재할 경우 활성화 E -->
+            
+            
+				
+				
+				
+				
+				
+				
+					<dl class="left">
+						<dt>진행중+(미정)</dt>
+						<dd><a href="/job/bid/bidList.do?menuNo=70200">입찰관리<span class="fr"><strong>3</strong>건</span></a></dd>
+						<dd><a href="/job/ctr/contractManageList.do?menuNo=70300">계약관리<span class="fr"><strong>0</strong>건</span></a></dd>
+						<dd><a href="/job/bil/billMng.do?menuNo=70400">청구관리<span class="fr"><strong>0</strong>건</span></a></dd>
+						<dd><a href="/job/est/openEstList.do?menuNo=70500">견적관리<span class="fr"><strong>0</strong>건</span></a></dd>
+					</dl>
+					<dl class="right">
+						<dt>완료</dt>
+						<dd><a href="/bid/anc/bidAncList.do?menuNo=14000">입찰관리<span class="fr"><strong>0</strong>건</span></a></dd>
+						<dd><a href="/ctr/cdc/contractComptDocList.do?menuNo=21000">계약관리<span class="fr"><strong>4</strong>건</span></a></dd>
+						<dd><a href="/bil/adv/billAdvList.do?menuNo=31000">청구관리<span class="fr"><strong>0</strong>건</span></a></dd>
+						<dd><a href="/est/req/estReqList.do?menuNo=40100">공개견적<span class="fr"><strong>0</strong>건</span></a></dd>
+					</dl>
+				
+			
+        </div>
+        
+    </div>
+    <!-- 나의업무 E -->
+    <dl class="Help" style="width:200px;padding:15px;">
+        <dt style="margin-left:10px;">HELP-DESK</dt>
+        <dd class="helpinfo">AM 9:00 ~ PM 6:00<br>
+        042) 607-5114, 5115</dd>
+        <dd class="btn_help" style="margin-left:10px;"> <a href="/spt/bbs/qnaList.do?menuNo=62000">Q&amp;A</a> <a href="/spt/bbs/faqList.do?menuNo=63000">FAQ</a></dd>
+    </dl>
+</section>
+
+<script type="text/javaScript">
+var ymd = '2026.04.29';
+var nextYmd = '2026.04.30';
+var hms = '13:57:59'.split(':');
+var hour = parseInt(hms[0],10);
+var minute = parseInt(hms[1],10);
+var second = parseInt(hms[2],10);
+
+setInterval(timer, 1000);
+
+function timer() {
+	second = parseInt(second, 10) + 1;
+	if (second == 60) {
+		second = 0;
+		minute = parseInt(minute, 10) + 1;
+	}
+	
+	if (minute == 60) {
+		minute = 0;
+		hour = parseInt(hour, 10) + 1;
+	}
+	
+	if (hour == 24) {
+		hour = 0;
+		$('.ymd').html(nextYmd);
+		$('.ymd2').html(nextYmd);
+	}
+	
+	hour = hour < 10 ? '0' + parseInt(hour,10) : hour;
+	minute = minute < 10 ? '0' + parseInt(minute,10) : minute;
+	second = second < 10 ? '0' + parseInt(second,10) : second;
+	
+	$('.hms').html(hour + ':' + minute + ':' + second);
+	$('.hms2').html(hour + ':' + minute + ':' + second);
+}
+
+// 심심해서....
+$('.server_time1').bind('click', function() {
+	$('.server_time2')[0].style.top = '0px';
+});
+
+$('.server_time2').bind('click', function() {
+	$(this)[0].style.top = '-100px';
+});
+
+/* 좌측메뉴 활성화 관리 */
+$('#sidemenu > li').bind('click', function() {
+	$(this).siblings().not(".M_Lock").each(function() {
+		var li = $(this);
+		if (li.find("ul").length != 0) {
+			if (li.find("ul").css("display") == "none") {
+				li.removeClass("M_on");
+			} else {
+				li.find("ul").slideUp("fast", function() {
+					li.removeClass("M_on");
+				});
+			}
+		} else {
+			li.removeClass("M_on");
+		}
+	});
+	
+	if (!$(this).hasClass("M_Lock")) {
+		var li = $(this);
+		if (li.find("ul").length != 0) {
+			if (li.hasClass("M_on")) {				
+				if (li.find("ul").css("display") == "none") {
+					li.removeClass("M_on");
+				} else {
+					li.find("ul").slideUp("fast", function() {
+						li.removeClass("M_on");
+					});
+				}
+			} else {
+				li.addClass("M_on");
+				li.find("ul").slideDown("fast");
+			}			
+		} else {
+			if (li.hasClass("M_on")) {
+				li.removeClass("M_on");
+			} else {
+				li.addClass("M_on");
+			}
+		}
+	}	
+});
+
+// 서버시간 경고창 초기 활성화 결정
+var sTviewFlag = getCookie("sTviewFlag");
+//if (sTviewFlag != "N") {
+	//$(".server_time_arm").fadeToggle("fast");
+//}
+
+// 금일 개찰현황 표시창 초기 활성화 결정
+var tJviewFlag = getCookie("tJviewFlag");
+if (tJviewFlag != "N") {
+	$(".todayjob").fadeToggle("fast");
+}
+
+//개찰현황이 없는경우 금일 개찰현황 비표시
+if ("0" == 0) {
+	if ($(".todayjob").length > 0) {
+		$(".todayjob")[0].style.display = "none";
+	}	
+}
+
+// 서브메뉴 표시/비표시
+function menuView(flg, el) {
+	$('.GNB_sub_menu').hide();
+	
+	if (flg) {
+		$(el).find('.GNB_sub_menu').show();
+	}
+}
+</script>
+
+<section class="Center">
+	<article>
+		<div class="Center_top">
+			<h3>계약서조회(완료)</h3>
+			<p class="title_comment">전자조달 시스템 계약서조회(완료) 입니다.</p>
+			<p class="Path">
+				<a href="#">홈</a> &gt; <a href="#">계약관리</a> &gt; <strong>계약서조회(완료)</strong>&nbsp;
+			</p>
+		</div>
+	</article>
+	
+	<form name="listForm" method="post">
+	<input type='hidden' name='egovframework.double.submit.preventer.parameter.name' value='B1717FB1-5DB7-4AA6-BEA5-56072084B1B6'/>
+	<input name="pageIndex" type="hidden" value="1"/>
+	<input name="more" type="hidden" value=""/>
+	<input name="pageGubun" type="hidden" value="C"/>
+	<input name="gyDrIrsi" type="hidden" />
+	<input name="gyIrBeonho" type="hidden" />
+	<input name="gyJhSangtae" type="hidden" />
+	<input name="ucsGyDrIrsi" type="hidden" />
+	<input name="ucsGyIrBeonho" type="hidden" />
+	<input name="hiSunbeon" type="hidden" />
+	<input name="smSunbeon" type="hidden" />
+	<input name="gysGubun" type="hidden" />
+	<input name="gyBangbeob" type="hidden" />		
+	<input name="ggGubun" type="hidden" />	
+	<input name="obGyBeonho" type="hidden" />	
+	<input name="nyIrBeonho" type="hidden" />
+	<input name="smIrja" type="hidden" />
+	<input name="smIrBeonho" type="hidden" />
+	<input name="biDrBeonho" type="hidden" />
+	<input name="gyeyagmyeong" type="hidden" />
+	<input name="todoPopup" type="hidden" value="N" />
+	
+	<article class="form_table">
+		<ul>
+			<li><label for="ggGubunS">공고구분</label> 
+				<select name="ggGubunS" id="ggGubunS" title="공고구분" >					
+					<option value="" selected="selected">전체</option>
+					<option value="01" >공사</option>
+					<option value="02" >용역</option>
+					<option value="03" >구매</option>
+					<option value="04" >물품</option>
+				</select>
+			</li>
+			<li><label for="">계약구분</label>
+				<select id="gyGubunS" name="gyGubunS" style="width:80px;">
+					<option value="">전체</option>
+					<option value="Y" > 위탁 </option>
+					<option value="1" > 신규 </option>
+					<option value="2" > 차수 </option>
+					<option value="3" > 변경 </option>
+				</select>
+			</li>
+			<li><label for="ggMyeongS">계약명</label> <input type="text" name="ggMyeongS" id="ggMyeongS" class="search" title="계약명" style="width:180px;" value="" /></li>
+			<li><label for="obGyBeonhoS">계약번호</label> <input type="text" name="obGyBeonhoS" id="obGyBeonhoS" class="search" title="계약번호" style="width:150px;" value="" /></li>
+			<li><label for="sebGrKodeuS">WBS</label> <input type="text" name="sebGrKodeuS" id="sebGrKodeuS" title="WBS" style="width:150px;" value="" /></li>
+			<li><label for="seongmyeongS">담당자</label> <input type="text" name="seongmyeongS" id="seongmyeongS" class="search" title="담당자" style="width:100px;" value="" /></li>
+			<li><label for="fromDate">계약일자</label>
+				<input type="text" name="fromDate" id="fromDate" class="search" title="시작 작성일자" value="2026-04-22" style="width:90px;" />&nbsp;&nbsp;~&nbsp;&nbsp;
+				<input type="text" name="endDate" id="endDate" title="종료 작성일자" value="2026-04-29" style="width:90px;" />
+			</li>
+		</ul>		
+		<div class="Btn_Group2">	
+			
+			<button class="btn_t4" onclick="search(); return false;" type="button">검색</button>
+		</div>
+		
+	</article>
+	 
+	
+	</form>
+	<article class="List_Area">
+		<div class="Box">
+			<div class="grid_count">
+            	<span><strong>1</strong>/1</span> <span>총건수 : <strong>0</strong>건</span>
+            </div>
+			<div class="Grid">
+				<table summary="계약서조회(완료) 공고구분 계약구분 계약번호 계약명 계약금액 계약일자 담당자 서명파일 청렴서약서" class="tbl01">
+					<caption class="Hidden">
+		                계약서조회(완료)
+					</caption>
+					<colgroup>
+						<col width="3%" />
+						<col width="6%" />
+						<col width="6%" />
+						<col width="10%" />
+						<col width="*" />
+						<col width="9%" />						
+						<col width="8%" />
+						<col width="7%" />
+						<col width="7%" />
+						<col width="8%" />
+					</colgroup>
+					<thead>
+					<tr>
+						<th></th>
+						<th>공고구분</th>
+						<th>계약구분</th>
+						<th>계약번호</th>
+						<th>계 약 명</th>
+						<th>계약금액</th>
+						<th>계약일자</th>
+						<th>담당자</th>
+						<th>서명파일</th>
+						<th>청렴서약서</th>
+					</tr>
+					</thead>
+					<tbody>
+						
+						
+						
+							<tr>
+								<td colspan="10">
+									자료가 없습니다. 다른 검색조건을 선택해주세요
+								</td>
+							</tr>
+						
+					</tbody>
+				</table>
+			</div>
+		</div>
+		
+		<div class="List-paging">
+			<p>
+				<strong class="text">1</strong>&#160;
+
+			</p>
+		</div>
+			
+	</article>
+
+</section>
+<script type="text/javaScript">
+//검색
+function search() {	
+	document.listForm.target = '_self';
+	document.listForm.pageIndex.value = 1;
+	document.listForm.action = '/ctr/cdc/contractComptDocList.do';
+	document.listForm.submit();
+}
+
+
+function linkPage(pageNo) {
+	document.listForm.pageIndex.value = pageNo;
+	document.listForm.target = '_self';
+	document.listForm.action = '/ctr/cdc/contractComptDocList.do';
+   	document.listForm.submit();
+}
+
+// 
+function getGYSInsert(obGyBeonho, gyDrIrsi, gyIrBeonho, gyJhSangtae, hiSunbeon, smSunbeon, gysGubun, gyBangbeob, ggGubun) {
+	var frm = document.listForm;
+	
+	frm.obGyBeonho.value = obGyBeonho;
+	frm.gyDrIrsi.value = gyDrIrsi;
+	frm.gyIrBeonho.value = gyIrBeonho;
+	frm.gyJhSangtae.value = gyJhSangtae;
+	frm.ucsGyDrIrsi.value = gyDrIrsi;
+	frm.ucsGyIrBeonho.value = gyIrBeonho;
+	frm.hiSunbeon.value = hiSunbeon;
+	frm.smSunbeon.value = smSunbeon;
+	frm.gysGubun.value = gysGubun;
+	frm.gyBangbeob.value = gyBangbeob;
+	frm.ggGubun.value = ggGubun;
+	
+	frm.target = '_self';
+	frm.action = '/job/ctr/contractManageDetail.do';
+	frm.submit();
+}
+
+
+//서명 다운로드
+function fn_Down(obGyBeonho, gyDrIrsi, gyIrBeonho, gyJhSangtae, hiSunbeon, smSunbeon, gysGubun, gyBangbeob, ggGubun) {
+	
+	var frm = document.listForm;
+	$ebid.popup(1000, 800, '', 'verifyPopUp');
+	frm.todoPopup.value = "Y";
+	frm.obGyBeonho.value = obGyBeonho;
+	frm.gyDrIrsi.value = gyDrIrsi;
+	frm.gyIrBeonho.value = gyIrBeonho;
+	frm.gyJhSangtae.value = gyJhSangtae;
+	frm.ucsGyDrIrsi.value = gyDrIrsi;
+	frm.ucsGyIrBeonho.value = gyIrBeonho;
+	frm.hiSunbeon.value = hiSunbeon;
+	frm.smSunbeon.value = smSunbeon;
+	frm.gysGubun.value = gysGubun;
+	frm.gyBangbeob.value = gyBangbeob;
+	frm.ggGubun.value = ggGubun;
+	
+	frm.target = 'verifyPopUp';
+	frm.action = '/job/ctr/verifyContractManageDetail.do';
+	frm.submit();
+
+}
+
+
+
+
+// 
+function fn_print(gyDrIrsi, gyIrBeonho, nyIrBeonho, gubun) {
+
+	//AcroBat PDF Reader 가 가능한지 여부 체크...
+	//if (!checkPDFReader() ) {
+	//	return;
+	//}
+	
+	if (nyIrBeonho == '') {
+		alert('청렴 서약서 정보가 없습니다.');
+		return;
+	}
+	
+	var frm = document.listForm;
+	frm.gyDrIrsi.value = gyDrIrsi;
+	frm.gyIrBeonho.value = gyIrBeonho;		
+	frm.nyIrBeonho.value = nyIrBeonho;	
+	//frm.cmd.value="get-f60";
+	frm.gysGubun.value=gubun;
+
+	$ebid.popup(820, 600, '', 'contract_pop');
+	
+	frm.target = 'contract_pop';
+	frm.action = '/ctr/cdc/contractIntegrityPdf.do';
+	frm.submit();
+}
+
+$(document).ready(function() {	
+	$ebid.datepicker($('#fromDate, #endDate'), {buttonImage: true});
+});
+</script>
+
+
+
+
+
+
+
+
+
+
+	<!-- 퀵메뉴 S -->
+	<aside>
+		<h4>바로가기메뉴</h4>
+		<ul>
+		<li><a class="quickmenu01" href="/spt/cst/officerList.do?menuNo=64100">계약담당자</a></li>
+		<li><a class="quickmenu02" href="javascript:improve();">실적증명서 발급</a></li>
+		<li><a class="quickmenu03" href="/spt/cst/install.do">보안솔루션 설치</a></li>
+		<li><a class="quickmenu04" href="/spt/bbs/pdsList.do?menuNo=64000">자료실</a></li>
+		
+                
+		<li><a class="quickmenu05" href="javascript:fnOpenHelp('/help/helpT.html');" >도움말</a></li>
+		
+		
+	</ul>
+	</aside>
+	<!-- 퀵메뉴 E -->
+</section>
+<footer>
+	<div class="fl">
+        <ul>
+            <li><a href="javascript:clause();">이용약관</a></li>
+            <li><a href="javascript:customer();">고객10훈</a></li>
+            <li><a href="/spt/bbs/faqList.do?menuNo=63000">FAQ</a></li>
+            <li><a href="/spt/bbs/qnaList.do?menuNo=62000">Q&amp;A</a></li>
+            <li><a href="javascript:policy();"><strong>개인정보처리방침</strong></a></li>
+            <li><img src="/images/common/helpdesk_woman.png" alt="helpdesk" /> <span class="blue">HelpDesk</span> <strong>042)607-5114,5115</strong></li>
+        </ul>
+        <p> Copyright ⓒ KOREA NATIONAL RAILWAY. All rights reserved.</p>
+    </div>
+    <div class="fr">
+    	<a href="https://www.g2b.go.kr" target="_blank" title="나라장터 새창열기"><img src="/images/common/bottom_banner01.png" alt="나라장터로고" /></a>
+        <a href="https://www.ftc.go.kr/info/bizinfo/stdContractList.jsp" target="_blank" title="공정거래위원회 새창열기"><img src="/images/common/bottom_banner02.png" alt="공정거래위원회로고" /></a>
+        <a href="https://www.kr.or.kr/sub/info.do?m=09020201" target="_blank" title="공익신고센터 새창열기"><img src="/images/common/bottom_banner03.png" alt="공익신고센터" /></a>
+        <label for="" class="Hidden">업무관련사이트</label>
+        <select id="" name="openMenu" onchange="javascript:openMenu();">
+            <option selected="selected">업무관련사이트</option>
+            <option value="https://www.g2b.go.kr/">나라장터</option>
+            <option value="https://www.kr.or.kr/Main.do">국가철도공단</option>
+            <option value="https://cpms.krnetwork.or.kr/">CPMS</option>
+            <option value="https://www.smpp.go.kr/">공공구매론</option>
+            <option value="https://h.kr.or.kr/">원격지원</option>
+        </select>
+    </div>
+</footer>
+
+<script>
+//실적증명 발급
+function improve() {
+	window.open('https://siljerk.kr.or.kr','','width=1000,height=700,top=150,left=100,scrollbars=yes');
+}
+
+//이용약관
+function clause() {
+	window.open('/html/clause.html','','width=700,height=585,top=150,left=100,scrollbars=yes');
+}
+
+//개인정보처리방침
+function policy() {
+	window.open('https://kr.or.kr/sub/info.do?m=0702');
+}
+
+//고객10훈
+function customer() {
+	window.open('/html/customer10.html','','width=715,height=585,top=150,left=100,scrollbars=yes');
+}
+
+//업무관련사이트
+function openMenu() {
+	window.open($('select[name=openMenu]')[0].value);
+}
+
+//이용전 준비사항, 도움말 팝업
+function fnOpenHelp(url) {
+	$ebid.popup(1365, 770, url, 'helpPopup');
+}
+</script>
+
+<!-- SPINNER : BG -->
+<div class="spinner">
+	<img src='/images/sub/bigWaiting.gif' id="spinImg" alt='g2b waiting'/><span id="waitingMsg" style="font-size: 12px;"></span>
+</div>
+
+<!-- LOADING -->
+<div class="loading">
+	<img src="/images/common/loading.gif" id="loadingImg" alt="loading-bar"/>
+</div>
+
+</body>
+</html>

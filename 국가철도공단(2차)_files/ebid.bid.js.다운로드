@@ -1,0 +1,60 @@
+
+
+
+
+	function jsptJsYnChk(ggNyeondo,ggGubun,ggIrBeonho,ggChasu){
+		
+		var retStr = "";
+		try {
+			$.ajax({
+				url: "/bid/jspt/bidJsptJsYn.do",
+				type: "POST",
+				dataType: "json",
+				data: { ggNyeondo : ggNyeondo,
+						ggGubun : ggGubun,
+						ggIrBeonho : ggIrBeonho,
+						ggChasu : ggChasu
+				},
+				async: false,
+				success: function(data) {
+					retStr = data.jsptJsYn;
+				},
+				error: function(e) {
+					alert("관리자에게 문의 하세요.");
+					console.error(e);
+				}
+			});
+		} catch(e) {
+			alert(e.description);
+		}
+		return retStr;
+	}
+	
+	
+	function intgtyDocuIYnChk(ggNyeondo,ggGubun,ggIrBeonho,ggChasu){
+
+		var retStr = "";
+		try {
+			$.ajax({
+				url: "/job/ctr/IntgtyDocuIYn.do",
+				type: "POST",
+				dataType: "json",
+				data: { ggNyeondo : ggNyeondo,
+						ggGubun : ggGubun,
+						ggIrBeonho : ggIrBeonho,
+						ggChasu : ggChasu
+			},
+				async: false,
+				success: function(data) {
+					retStr = data.intgtyDocuICYn;
+				},
+				error: function(e) {
+					alert("관리자에게 문의 하세요.");
+					console.error(e);
+				}
+			});
+		} catch(e) {
+			alert(e.description);
+		}
+		return retStr;
+	}

@@ -1,0 +1,462 @@
+var NXS_Version = "1.0.0.1";
+
+/***********************************************
+    라이센스 정보 
+************************************************/
+var NXS_LICENSE = '';
+if (document.location.hostname.indexOf('ebid.kr.or.kr') >= 0 ) {
+    // 도메인 라이센스 :
+    NXS_LICENSE = 'ckNpVC9oU1lDcThkN25uMm5yUnQ5YVY3RjhEMEx1aVJDemFsZmxxcXIrajRVemdlMGdzdkhCekluak9hb3RrMFxoZFdJS0ZSdjgrRT1ca3Z4QTFSSE93VXYzZEFUMFBHSG50ZDdrVkRrPQ==';
+}else if(document.location.hostname.indexOf('ebid.krnetwork.or.kr') >= 0){
+	// 도메인 라이센스 :
+    NXS_LICENSE = 'dU9QVTZIT0FWcGhDUlVkR3QrS0YvdlQrQXBQdEorc3JQOXRQS1ZROUhzTUI1WnRJakhNWXprUGpGM1FPWmZsLzJNSk9PanhkaTA0PVxmNlBCUjdFUFYrWT1cQnorWTZ3OVVGNTVKNWpzUlYrbDJ2V1NxcDdNPQ==';
+}else {
+	// 개발자 라이센스 만료일 : 2017/06/12
+	// 1차 갱신(2017-12-07) 라이센스 만료일 : 2018-03-07
+    //NXS_LICENSE = 'b3llMFNDZ3RON3hxNHJXWjlMNGNvZUtCZVpxN0FaZlJSUi8vV2paUW9HaGppWDlqNHV6U0ZmZ0tPc2g1bUZZaWRpbWFaakFMbHlTQXY3bSt5UklVOXc9PVxSMTlHVkIyRy9XWT1cNUpvN09TQnJ6WkJEU1ZQMjE3eUdoR1RIa2drPQ==';
+	// 2차 갱신(2018-03-06) 라이센스 만료일 : 2018-06-06
+	//NXS_LICENSE = 'dS9SU25BWDJtbTBBTEN3UzUxT3M0dEFBbmJLRm5wK1RadU9zWjc3N2NhL0oycjFTRS9rczlGSllwT0kvMFhVZy94TFA5N1BKejZTU3FwT1dGZ05sS3c9PVxFWEFhYXlSaGZFVT1cN3dKcGpWcTJVTG9nUmdSaHpGUWhVNFp2b29vPQ==';
+	
+	// 3차 갱신(2018-09-04) 라이센스 만료일 : 2018-12-04
+	//NXS_LICENSE = 'ZEhBcnpyOFk5TjhBZWRKSVZkWS9aZjZaNWxZSjBGNXBNQUN0RGRSeDR5ZmgxamFNcGtvbG1sa3FVeTZqNnExcVhOZHhRcWtQYVg0KzJkd0VwcXJSekE9PVx4NWFPN2V2czFsVT1cMjc2bldpNGM5aisrTDV4Umw2K0dMVUZwU1dRPQ==';
+
+	// 4차 갱신(2019-01-11) 라이센스 만료일 : 2019-03-06
+	//NXS_LICENSE = 'cHdmaGc2Q0lLbjdaUWFGdjZSMHlXMmNXUXdKU05IREpuYzlBYU1EZkJZUFF6NW1WSUo3YVY2ek1BQTFEcVlUZUVRczE2RTdSY0gwMEw0Z0lpWnN3VkE9PVw4VEZlMUl5aFlvdz1cVHc5STlZWDY2bmNMK3dzQ1h6bWNTWmJ2aHBJPQ==';
+	
+	// 5차 갱신(2019-03-11) 라이센스 만료일 : 2019-06-09
+	//NXS_LICENSE = 'NzAyWXdveVlWdWJ4YnRGcGExSWx2Z3pVNXRRa0w3UEFrZVc4RFh0dCtyRm9tUXV2OXFsQU1KVFVWckVGMmp6dVR5bGZXVzB5YkpYZ0NaUGJxQXhOcGc9PVx2bVJTT2s5c1pFWT1ceGhsZXQydkppL0JGUUhBUkpaTUhMbmM0WDRBPQ==';
+	
+	// 6차 갱신(2019-07-11) 라이센스 만료일 : 2019-10-08
+	// NXS_LICENSE = 'OVBBK3N6Z3VGR3NkUGo0WmRCL3NsVDJFSk52cVdvNUJjV2IxSGdmQjlDT0JKNmtDaFl2eHFMek83YkM5SEV3QitrNEpPRGtPY2E1YWFsZnN2M0MrQUE9PVwyZDF5MENMNlpDOD1cclhGNzBtMmk5OXF3NldROHZvYWxhd1BzTjhFPQ==';
+
+	// 7차 갱신(2019-11-27) 라이센스 만료일 : 2020-02-20
+	//NXS_LICENSE = 'Y2s4QVRCd1ZsR0ViaklyazFXdkI2TU5pdXBsWm4zamhxYW5LaGhSdTBMSDFvVkpaVVliTnJTeWU3TDE2akRBOWZTZ3BqdzVyQ0ZPcjJXaVlKRjEwR3c9PVxzblpzMzZxcmVTQT1cVTZZWHl4WWZBZFcxTEZNUTRuYnp3ZjVFOEl3PQ==';
+	
+	// 8차 갱신(2020-04-29) 라이센스 만료일 : 2020-07-27
+	//NXS_LICENSE = 'R01jMVNobkRYalN3ZU5ubnh3VWRqZytrU0tYaDhFMGlNbThSVFU0eXRGcW5nUkN0ZDgrR0szaXBGT1lxTUdmWS92VUtORlExR2FCMmpnajV2eUpZTkE9PVxNTFVyNXpVTHZjaz1cMTNnelJOVmRkMHFjaVRZekpROGhXMDAvZGlzPQ==';
+
+	// 9차 갱신(2020-08-13) 라이센스 만료일 : 2020-10-28
+	//NXS_LICENSE = 'Z1VNQlMxZGxvVENBNVNGUmZrUGhvRTBpelBqMFk0OEd3Z3JqcFBWNytiWnhBOFN6UVVjbU5BN1pUVjZQVFNZcEhJdm44ZnhVUEFMYmxjVjRHUUhaSVE9PVxJWmJrRCtqL3kvWT1cSWRrclFlMUd4cyt0b1hpNzQvODl2SDN3NDdVPQ=='; 
+	
+	// 9차 갱신(2020-10-29) 라이센스 만료일 : 2021-01-26
+	//NXS_LICENSE = 'RlN5dkFnd0g1cjc3SGM1MVJSRWpWTXE4UHVFR3NPMWpQRFA2ZjlQME95VEloVWRXajVhZGpSc1dXS0lrVHd2dnpFdWFPbTNZeVhMSFpmVGFGclQ4R2c9PVxmYUNzeTFLQmZ2az1cTUY3MEM1aHFiMDIzMXJ2Y081VTUzVUZGd0JFPQ=='; 
+	
+	// 10차 갱신(2021-01-27) 라이센스 만료일 : 2021-04-05
+	//NXS_LICENSE = 'eUFOcWZqV001OW94SDN2Qko4cmlkNHRSQ3gzQXE5YjJmajZZN1k3d2c0cnhuOTg0V3JkTi85SHRNM2JPZHphQ3F2SXVNOGVvb01ub3hoT1NqSllYRmc9PVxMdHR6cy9QSm14UT1ccm5nekFWTHhFMElvQzBzVTIrdlV5QlRDc3dnPQ=='; 
+	
+	// 11차 갱신(2021-04-06) 라이센스 만료일 : 2021-06-06
+	//NXS_LICENSE = 'UXNUaGovRi9PWkNvblJpZWlqK1NwTU5mUURNalM4OTlTRElYZjVOZWhNdE5ScU5ZcWQwdWRXbjZwTGpkWjFhTWN3dUd0M2tWK3FzK0dLaWFvQTYyQ3c9PVxWL1YxNFdkOUJLQT1cTWNBRkNlaEt0bWhFUU9hQkp1dFoyR2lleXZrPQ==';
+	
+	// 박종관 과장님 전달 갱신(2021-05-12) 라이센스 만료일 : 2021-08-01
+    //NXS_LICENSE = 'L3NPNUIzV3ZhQVlKRWJpWktBNkdFYlJaMDVkOXhmS3BUTW51UEE0OWJFdGhJK3NBaHhacGlrVHFJTWtRbWxucUEwMUtGYTNDcVRGRmlWMzJhdWhrZ1E9PVxGemVqZSswNnNUOD1cSkVqWXpldWk0QjFRM3JpMGwweUxjQVF0all3PQ==';
+    
+	// 서순호 과장님 전달 갱신(2021-06-16) 라이센스 만료일 미확인 https://tech.signgate.com/license [931011]
+    //NXS_LICENSE = 'NXFZaFdlcEwybTk5dUtOSU5DM1JIanhncEcyNHFaay9zYVN6UUVOTFBTdU5vakppU2Rjek8xZlZwaW1wM1hORndrcDFwc2tDcE1yMlpxZWEzSWQvV3c9PVxJZ3RoeE5lSjNYQT1cNkFzbHk3eXA0b2xoamVqbU8xR1ZqemZlNFFRPQ==';
+
+	// 14차 갱신(2021-09-03) 라이센스 만료일 : 2021-09-29 https://tech.signgate.com/license [225432]
+    //NXS_LICENSE = 'bmpNdjBRWlNZd1lncWprTUZFZkUrMkRZaGFSTlFLZW80Z1d4Vzhid2N3dGhUQ2krc0Q0L1djOHVETUlhckF5S2ZqaU1lRHVpZHZ4WGhyRUpmUmt0NUE9PVwwS21GK2RZN2dWOD1cbWtPUXZrU2hoSStmMEFMR1h3TFdZWHlWOS9zPQ==';
+
+    // 15차 갱신(2021-10-26) 라이센스 만료일 : 2021-12-27
+    //NXS_LICENSE = 'eUNPdC9QZVRET3p4N3NZNEJwQXQwamY2S1RFVy9rOTh2bk9KelBhSUdiK3ZDVkZuRDE5Q2c0dS9XRnBzYTlvWHlLeVk4V3FkdHkxc3ZWNUgvRDhGemc9PVw2YVFJSmkxZVVmND1cNDF6aVdjV2Q0dEdYeWFCQkdsOGFKOFBoS2FRPQ==';
+
+    // 16차 갱신(2021-12-28) 라이센스 만료일 : 2022-03-24
+    //NXS_LICENSE = 'TEVHakFjeWlmSlIyVTZGMXU1aHdMTTRsZW0vbjFpa1R1OWpFNnBIeHZmM3pzSHBQSjJ1OE1zeEFvQ3g5cm9yY1ZGZWt3SW8xMDV1RzBjRHoxRVJ0UlE9PVxyczlldWtyRnRIcz1cdzFERFlJOUUwSFhUb2lhdndIWEdWL050RmE0PQ==';
+
+	// 17차 갱신(2022-03-23) 라이센스 만료일 : 2022-06-21
+    //NXS_LICENSE = 'd053MisvWk9HTnFIc2dGWkFvc3NuaS9vRHQ1Qy9raXlEN2FhaUhRZVVuUWNsVzJGU0sza2NPZVdwNXMvaWh3dXdsVmtQSFY3N1dTZHdYVnQrYlFpd3c9PVxIUVMyY3hCd3B1MD1cVC9xVmtydFJYb1I3dGo5eTdtUWxqa25uWVZNPQ==';
+
+    // 18차 갱신(2022-06-21) 라이센스 만료일 : 2022-09-18
+    //NXS_LICENSE = 'T3RTcE1aZ3FwNC9lK0crZ1c2SFNUc21BMTJPdkptaG41bGtuUHVuc2NlQ2dRYUFaZVNuc3JiTitUamN2NzZEZEVpamFsck1XQmt6WGlSUko3VG5tWGc9PVxIVzg1RHVFOEZhOD1cR3dSZVo4aGRKUmxlUnRRZmNuNEpJSHRPOEZZPQ==';
+
+	// 19차 갱신(2022-06-21) 라이센스 만료일 : 2022-12-15
+    //NXS_LICENSE = 'dE91ZzR4MmthMWd3eWx6M3cvNy84OENtVy9VamVFRFpEUk9tRld1dG1QOTNsVnEzUzhPOHBpQnlsUDRoV2FlVFRpYXlDdmhTc3JCbk1wbVhTdk03eUE9PVxqdGQzTElvcndsRT1ccUU4d0FzQ3lDRlhvWFg1Q2dndVJEZU9iUEE0PQ==';
+
+	// 20차 갱신(2023-03-30) 라이센스 만료일 : 2023-06-13
+    //NXS_LICENSE = 'YUY1ejNyVkJVdGVvaVFGOURMQXpadHl3angrcHM1NE1RS2FURzlMVnRtNTR6Zktxb3JodCtPWnVaTUZkUVVqdVNXdDBPUTRTWXIvUGNVTEVFTVNva0E9PVxGQ0FsamV4Y2JVQT1ca3lrTWhVTS9HOWNXMHdVS1pvak5kMnN5N3dNPQ==';
+
+	// 21차 갱신(2023-03-30) 라이센스 만료일 : 2023-07-31
+    NXS_LICENSE = 'aFBoZnVtVElrSGpyNFRrTHR0dDBxK2lQWVMrTU1ETE9yOFdoYzlkZkpvUVVXQXVTYm1UY09qWWdHRFRiRy92dTc0d0Z4Wkp4eFpHYzUwc3lEaHFubEE9PVxxc1EwZC9uVFRWZz1ccm45ZENFay9xeU9yYlRWT1lhMXNWSlQ2d004PQ==';
+}
+
+
+/***********************************************
+   내부 참조 JavaScript 경로 설정 : SecuKitNXS/KICA/config/LoadSecuKitNX.js
+************************************************/
+var secukitnxBaseDir = "/SecuKitNXS/";
+
+
+/***********************************************
+    이미지 상대경로 설정
+************************************************/
+var NX_MEDIA_IMG_URL = '/SecuKitNXS/WebUI/images/media/';
+var NX_DEFAULT_IMG_URL = '/SecuKitNXS/WebUI/images/';
+
+
+/***********************************************
+    배너 이미지 URL : 가로 : 410px 세로 : 93px
+************************************************/
+var NX_Banner_IMG_URL = NX_DEFAULT_IMG_URL + 'banner/default_banner.png';
+
+
+/***********************************************
+    SecuKit NX 설치페이지 URL 경로
+************************************************/
+var NX_INSTALL_FLAG = true;                                 // 설치페이지를 별도로 운영할지 여부 : FALSE 인 경우 업무페이지에서 설치파일 다운로드 실행
+var NX_INSTALL_PAGENAME = 'install';                        // 설치페이지 명 : 설치페이지 명으로 내부에서 분기처리하기 때문에 NX_INSTALL_PAGE 경로의 페이지 명을 넣어주면 된다.
+var NX_INSTALL_PAGE = '/spt/cst/install.do';                // 설치페이지 URL
+
+
+/***********************************************
+    SecuKit NX 다운로드 경로
+************************************************/
+var _OSName = "Unknown";
+if (window.navigator.userAgent.indexOf("Mac") != -1) _OSName = "Mac/iOS";
+if (window.navigator.userAgent.indexOf("X11") != -1) _OSName = "UNIX";
+if (window.navigator.userAgent.indexOf("Linux") != -1) {
+    if (window.navigator.userAgent.indexOf("Ubuntu") != -1) {
+        _OSName = "Linux/Ubuntu";
+    } else {
+        _OSName = "Linux";
+    }
+}
+
+var NXClient_DownLoad_URL = '';
+
+if (_OSName === 'Mac/iOS') {
+    // MacOS
+    NXClient_DownLoad_URL = secukitnxBaseDir + 'Install/SecuKitNXS.exe'; /** Client 설치파일**/
+} else if (_OSName === 'Linux/Ubuntu') {
+    // Linux/Ubuntu
+    NXClient_DownLoad_URL = secukitnxBaseDir + 'Install/SecuKitNXS.exe'; /** Client 설치파일**/
+} else {
+    // Windows
+    NXClient_DownLoad_URL = secukitnxBaseDir + 'Install/SecuKitNXS.exe'; /** Client 설치파일**/
+}
+
+
+/***********************************************
+    Client 버전 정보
+************************************************/
+var Module_NX_Ver = '1.0.5.6';
+var Module_KPMCNT_Ver = '1.1.5.0';
+var Module_KPMSVC_Ver = '1.1.5.0';
+
+// 멀티OS Client 버전 정보
+var MULTIOS_MacOS_Ver = '0.0.2.0';
+var MULTIOS_Ubuntu_Ver = '0.0.2.0';
+
+/***********************************************
+    Console log 사용 유무
+************************************************/
+var ConsoleLogFlag = true;
+
+
+/***********************************************
+    모듈 로딩 전 화면 블락 처리
+************************************************/
+var NXSBlockWrapLayer = true;
+
+
+/***********************************************
+    인증서 선택창 이동 활성화
+************************************************/
+var NX_DIALOG_MOVE = true;
+
+
+/***********************************************
+    로케일 설정  ex: KR, EN, FR
+************************************************/
+var NXLOCALE = 'KR';
+
+
+/***********************************************
+    SecuKitNX NX CharSet 설정 : 내부 통신시 인코딩 set
+************************************************/
+var inCharset = 'UTF-8';
+var outCharset = 'UTF-8';
+/*
+var inCharset = 'EUC-KR';
+var outCharset = 'UTF-8';
+*/
+/***********************************************
+    정책 설정 환경 변수
+************************************************/
+var NX_AnyPolicy = 'Y';
+var NX_POLICIES = '1.2.410.200004.5.2.1.2';
+
+
+/***********************************************
+    인증서 선택창 미디어 세팅
+************************************************/
+var NX_SELECT_CERT_MEDIA = [{
+        MEDIA: 'BROWSER',
+        ORDER: 1,
+        ABLE: 'able',
+        DEFAULT: 'able'
+    },
+    {
+        MEDIA: 'FCERT',
+        ORDER: 2,
+        ABLE: 'able'
+    },
+    {
+        MEDIA: 'HDD',
+        ORDER: 3, // 표시 순서
+        ABLE: 'able', // 선택창 활성화 유무 (able / disable)
+        DEFAULT: 'disable' // 하드디스크를 기본으로 먼저 표시하려고 할때 (able / disable)
+    },
+    {
+        MEDIA: 'USB',
+        ORDER: 4,
+        ABLE: 'able'
+    },
+    {
+        MEDIA: 'SECURE_TOKEN',
+        ORDER: 5,
+        ABLE: 'able'
+    },
+    {
+        MEDIA: 'EXTENSION',
+        ORDER: 6, // 수정 금지
+        ABLE: 'able'
+    },
+    {
+        MEDIA: 'BIO_TOKEN',
+        ORDER: 7,
+        ABLE: 'able'
+    },
+    {
+        MEDIA: 'USIM',
+        ORDER: 8,
+        ABLE: 'able'
+    },
+    {
+        MEDIA: 'PHONE',
+        ORDER: 9,
+        ABLE: 'able'
+    }
+
+];
+
+
+/***********************************************
+    발급 관련 환경 변수
+************************************************/
+var NX_CA_IP = 'catest.signgate.com',
+    NX_CA_PORT = '4502';
+
+
+/***********************************************
+     인증서 선택창 관리창 활성화 (발급 모듈)
+************************************************/
+var CERTMGR_F = true;
+
+/***********************************************
+    발급/관리 성공&실패 UI 표시 유무
+************************************************/
+var ISSUE_ALERT_UI_SHOW = true;
+var MANAGEMENT_ALERT_UI_SHOW = true;
+
+/***********************************************
+    타켓 미디어 세팅 : 발급&재발급 등에서 사용되는 미디어 선택창
+************************************************/
+var NX_TARGET_MEDIA = [{
+        MEDIA: 'HDD',
+        ORDER: 2, // 표시 순서
+        ABLE: 'able' // 선택창 활성화 유무 (able / disable)
+    },
+    {
+        MEDIA: 'USB',
+        ORDER: 1,
+        ABLE: 'able'
+    },
+    {
+        MEDIA: 'HSM',
+        ORDER: 3,
+        ABLE: 'able'
+    },
+    {
+        MEDIA: 'BIOHSM',
+        ORDER: 4,
+        ABLE: 'able'
+    },
+    {
+        MEDIA: 'USIM',
+        ORDER: 5,
+        ABLE: 'able'
+    },
+    {
+        MEDIA: 'EXTENSION',
+        ORDER: 6, // 수정 금지
+        ABLE: 'able'
+    },
+    {
+        MEDIA: 'SECUREDISK',
+        ORDER: 7,
+        ABLE: 'able'
+    }
+
+];
+
+
+/***********************************************
+     USIM 관련
+************************************************/
+//USIM 스마트 인증 DLL명
+var USIMDRIVE_NAME = {
+    RAON: "USIMCert.dll", // 라온시큐리티
+    DREAM: "USIMDream.dll" // 드림시큐리티
+};
+
+//USIM 다운로드 기본 URL
+var USIM_DOWNLOAD_URL = "http://center.smartcert.co.kr/"; //드림시큐리티 쪽
+var USIM_OPEN_SIZE_W = '';
+var USIM_OPEN_SIZE_H = '';
+var USIM_DOWNLOAD_EXE = "http://ids.smartcert.kr/";
+
+//USIM 사이트 코드
+var USIM_SITECODE = "000000000";
+
+
+/***********************************************
+     키보드보안 관련
+************************************************/
+var NOS_F = false; // 잉카 키보드 보안 모듈 동작시
+var RAON_F = false; // 라온시큐어 키보드 보안 모듈 동작시
+var AHNLAB_F = false; // 안랩 키보드 보안 모듈 동작시
+var CUSTENC = false; // 소프트일레븐 키보드 보안 모듈 동작시
+
+
+/***********************************************
+     안전디스크 관련
+************************************************/
+var SECUREDISK_DRIVE_NAME = "SecureDisk:1.5.6.0";
+var SECUREDISK_DOWNLOAD_URL = secukitnxBaseDir + 'Install/PKCS11Setup.zip';
+
+
+/***********************************************
+    KMS & XML 다운로드 경로
+************************************************/
+var NXClient_DownLoad_URL_XML = secukitnxBaseDir + 'Install/SecuXML.exe'; /** Client 설치파일**/
+var NXClient_DownLoad_URL_KMS = secukitnxBaseDir + 'Install/KMS.exe'; /** Client 설치파일**/
+
+
+/***********************************************
+    KMS & XML Client 버전 정보
+************************************************/
+var Module_XML_Ver = '1.0.0.15';
+var Module_KMS_Ver = '1.0.0.30';
+
+
+/***********************************************
+    KMS Info
+************************************************/
+var DEF_KMS_COUNT = "1";
+var DEF_KMS_INFO = [{ "ip": "", "port": "", "path": "", "protocol": "", "kmsNumber": "" }];
+
+
+/***********************************************
+    바이오보안토큰 PKCS#7
+************************************************/
+//var BioTokenP7Message = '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';
+var BioTokenP7Message = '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';
+
+
+/***********************************************
+    유비키 설치URL
+************************************************/
+var INFOVINE_UBYKEY_URL = "http://tech.signgate.com"; // 인포바인 확인 후 URL 수정 필요, 팝업 설정은 dialog.js 확인
+
+
+/***********************************************
+비밀번호 횟수 제한
+***********************************************/
+var NX_PW_COUNT = true; //비밀번호 카운트 사용시 true
+var NX_PW_COUNT_SET = 3; //비밀번호가 틀리면 감소     횟수만큼 사용 가능
+var NX_PW_COUNT_GET = 3; //바뀌지 않는 count 횟수  횟수만큼 사용 가능
+var NX_SELECTED_ROW = 0; //현재 선택된 인증서와 같은 인증서 인지 아닌지 구분, 항상 0으로 세팅
+
+/***********************************************
+인증서 선택창 미디어 세팅 - 전자조달 관련 추가(일반 공인 인증 활성화)
+************************************************/
+var NX_SELECT_CERT_MEDIA_EBID_OGCR = [
+{
+MEDIA: 'HDD',
+ORDER: 1,           // 표시 순서
+ABLE: 'able',       // 선택창 활성화 유무 (able / disable)
+DEFAULT: 'disable'  // 하드디스크를 기본으로 먼저 표시하려고 할때 (able / disable)
+},
+{
+MEDIA: 'USB',
+ORDER: 2,
+ABLE: 'able'
+},
+{
+MEDIA: 'BROWSER',
+ORDER: 3,
+ABLE: 'able'
+},
+{
+MEDIA: 'FCERT',
+ORDER: 4,
+ABLE: 'able'
+},
+{
+MEDIA: 'BIOHSM',
+ORDER: 5,
+ABLE: 'disable'
+},
+{
+MEDIA: 'EXTENSION',
+ORDER: 6,           // 수정 금지
+ABLE: 'able'
+},
+{
+MEDIA: 'USIM',
+ORDER: 7,
+ABLE: 'able'
+},
+{
+MEDIA: 'HSM',
+ORDER: 8,
+ABLE: 'able'
+}
+];
+
+/***********************************************
+인증서 선택창 미디어 세팅 - 전자조달 관련 추가(지문 보안 토큰 인증 만 활성화)
+************************************************/
+var NX_SELECT_CERT_MEDIA_EBID_BIOHSM = [
+{
+MEDIA: 'HDD',
+ORDER: 2,           // 표시 순서
+ABLE: 'disable',       // 선택창 활성화 유무 (able / disable)
+//DEFAULT: 'able'  // 하드디스크를 기본으로 먼저 표시하려고 할때 (able / disable)
+},
+{
+MEDIA: 'USB',
+ORDER: 1,
+ABLE: 'disable'
+},
+{
+MEDIA: 'HSM',
+ORDER: 3,
+ABLE: 'disable'
+},
+{
+MEDIA: 'BIOHSM',
+ORDER: 4,
+ABLE: 'able',
+DEFAULT: 'able'	
+},
+{
+MEDIA: 'USIM',
+ORDER: 5,
+ABLE: 'disable'
+},
+{
+MEDIA: 'EXTENSION',
+ORDER: 6,           // 수정 금지
+ABLE: 'disable'
+}
+];

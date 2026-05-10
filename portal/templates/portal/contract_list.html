@@ -1,0 +1,238 @@
+<!DOCTYPE HTML>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>국가철도공단 KR전자조달시스템</title>
+<meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
+<link rel="shortcut icon" href="https://kr.or.kr/images/common/kr.ico" />
+<link rel="stylesheet" type="text/css" href="{{ asset_base }}/css/base.css">
+<link rel="stylesheet" type="text/css" href="{{ asset_base }}/css/sub.css">
+<link rel="stylesheet" type="text/css" href="{{ asset_base }}/css/jquery-ui-1.11.4.custom.min.css">
+<script type="text/javascript" src="{{ asset_base }}/js/jquery-1.12.0.min.js"></script>
+<script type="text/javascript" src="{{ asset_base }}/js/jquery-ui-1.11.4.custom.min.js"></script>
+<script type="text/javascript" src="{{ asset_base }}/js/ebid.custom.js"></script>
+</head>
+<body style="width:100%; min-width:980px;">
+<header>
+  <h1><a href="{% url 'home' %}"><img src="{{ asset_base }}/images/common/logo.png" alt="국가철도공단 전자조달시스템"></a></h1>
+  <nav class="GNB">
+    <ul>
+      <li><a href="#none">입찰관리</a></li>
+      <li><a href="{% url 'contract_list' %}">계약관리</a></li>
+      <li><a href="#none">청구관리</a></li>
+      <li><a href="#none">공개견적</a></li>
+      <li><a href="#none">업체정보</a></li>
+      <li><a href="#none">고객지원</a></li>
+      <li><a href="#none">나의업무</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="Sub">
+<section class="Left">
+  <nav class="LNB">
+    <p class="server_time server_time2"><span class="ymd" style="color:#fff;">{{ server_date }}</span> &nbsp; <span class="hms">{{ server_time }}</span></p>
+    <p class="server_time server_time1"><span class="ymd" style="color:#fff;">{{ server_date }}</span> &nbsp; <span class="hms">{{ server_time }}</span></p>
+    <div class="server_time_arm arm_left_arrow" style="left:235px; top:3px;">모든 입찰은 서버시간을 기준으로 합니다.</div>
+    <ul id="sidemenu">
+      <li class="M_Lock"><a href="{% url 'contract_list' %}">계약서조회(완료)</a></li>
+      <li><a href="#none">단순데이터변경</a></li>
+    </ul>
+  </nav>
+
+  <div class="sub_myjob">
+    <h3>나의업무현황</h3>
+    <div class="sub_myjob_top">
+      <form action="{% url 'logout' %}" method="post">
+        {% csrf_token %}
+        <nobr class="user">{{ business_no }}</nobr>
+        <button class="btn_t1" id="logout" type="submit">로그아웃</button>
+      </form>
+    </div>
+    <div class="sub_myjob_cont">
+      <ul>
+        <li class="sub_myjob_cont01"><a href="#none">메시지보내기</a></li>
+        <li class="sub_myjob_cont02"><a href="#none">보낸메시지함</a></li>
+        <li class="sub_myjob_cont03"><a href="#none">받은메시지함<span class="fr"><strong>103</strong>건</span></a></li>
+        <li class="sub_myjob_cont04"><a href="#none">Q&amp;A질의<span class="fr"><strong>424</strong>건</span></a></li>
+      </ul>
+      <dl class="left">
+        <dt>진행중+(미정)</dt>
+        <dd><a href="#none">입찰관리<span class="fr"><strong>3</strong>건</span></a></dd>
+        <dd><a href="#none">계약관리<span class="fr"><strong>0</strong>건</span></a></dd>
+        <dd><a href="#none">청구관리<span class="fr"><strong>0</strong>건</span></a></dd>
+        <dd><a href="#none">견적관리<span class="fr"><strong>0</strong>건</span></a></dd>
+      </dl>
+      <dl class="right">
+        <dt>완료</dt>
+        <dd><a href="#none">입찰관리<span class="fr"><strong>0</strong>건</span></a></dd>
+        <dd><a href="{% url 'contract_list' %}">계약관리<span class="fr"><strong>4</strong>건</span></a></dd>
+        <dd><a href="#none">청구관리<span class="fr"><strong>0</strong>건</span></a></dd>
+        <dd><a href="#none">공개견적<span class="fr"><strong>0</strong>건</span></a></dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="Center">
+  <article>
+    <div class="Center_top">
+      <h3>계약서조회(완료)</h3>
+      <p class="title_comment">전자조달 시스템 계약서조회(완료) 입니다.</p>
+      <p class="Path"><a href="{% url 'home' %}">홈</a> &gt; <a href="#none">계약관리</a> &gt; <strong>계약서조회(완료)</strong>&nbsp;</p>
+    </div>
+  </article>
+
+  <form name="listForm" method="post">
+    <article class="form_table">
+      <ul>
+        <li><label for="ggGubunS">공고구분</label>
+          <select name="ggGubunS" id="ggGubunS">
+            <option value="" selected="selected">전체</option>
+            <option value="01">공사</option>
+            <option value="02">용역</option>
+            <option value="03">구매</option>
+            <option value="04">물품</option>
+          </select>
+        </li>
+        <li><label for="gyGubunS">계약구분</label>
+          <select id="gyGubunS" name="gyGubunS" style="width:80px;">
+            <option value="">전체</option>
+            <option value="Y">위탁</option>
+            <option value="1">신규</option>
+            <option value="2">차수</option>
+            <option value="3">변경</option>
+          </select>
+        </li>
+        <li><label for="ggMyeongS">계약명</label> <input type="text" name="ggMyeongS" id="ggMyeongS" class="search" style="width:180px;"></li>
+        <li><label for="obGyBeonhoS">계약번호</label> <input type="text" name="obGyBeonhoS" id="obGyBeonhoS" class="search" style="width:150px;"></li>
+        <li><label for="sebGrKodeuS">WBS</label> <input type="text" name="sebGrKodeuS" id="sebGrKodeuS" style="width:150px;"></li>
+        <li><label for="seongmyeongS">담당자</label> <input type="text" name="seongmyeongS" id="seongmyeongS" class="search" style="width:100px;"></li>
+        <li><label for="fromDate">계약일자</label>
+          <input type="text" name="fromDate" id="fromDate" class="search" value="2026-04-22" style="width:90px;">&nbsp;&nbsp;~&nbsp;&nbsp;
+          <input type="text" name="endDate" id="endDate" value="2026-04-29" style="width:90px;">
+        </li>
+      </ul>
+      <div class="Btn_Group2">
+        <button class="btn_t4" onclick="searchContract(); return false;" type="button">검색</button>
+      </div>
+    </article>
+  </form>
+
+  <article class="List_Area">
+    <div class="Box">
+      <div class="grid_count"><span><strong>1</strong>/1</span> <span>총건수 : <strong id="visibleCount">6</strong>건</span></div>
+      <div class="Grid">
+        <table summary="계약서조회(완료)" class="tbl01">
+          <colgroup>
+            <col width="3%" /><col width="6%" /><col width="6%" /><col width="10%" /><col width="*" />
+            <col width="9%" /><col width="8%" /><col width="7%" /><col width="7%" /><col width="8%" />
+          </colgroup>
+          <thead>
+          <tr>
+            <th></th><th>공고구분</th><th>계약구분</th><th>계약번호</th><th>계 약 명</th>
+            <th>계약금액</th><th>계약일자</th><th>담당자</th><th>서명파일</th><th>청렴서약서</th>
+          </tr>
+          </thead>
+          <tbody>
+          {% for row in contract_rows %}
+          <tr class="contract-row" data-date="{{ row.date }}" ondblclick="openContractDetail({{ row.id }});" style="cursor:pointer;">
+            <td>{{ forloop.counter }}</td>
+            <td>{{ row.notice_type }}</td>
+            <td>{{ row.contract_type }}</td>
+            <td>{{ row.contract_no }}</td>
+            <td class="alL">{{ row.name }}</td>
+            <td class="alR">{{ row.amount }}</td>
+            <td>{{ row.date }}</td>
+            <td>{{ row.manager }}</td>
+            <td><a href="#none" onclick="return false;">다운로드</a></td>
+            <td><a href="#none" onclick="return false;">업체</a></td>
+          </tr>
+          {% endfor %}
+          <tr id="emptyRow" style="display:none;">
+            <td colspan="10">자료가 없습니다. 다른 검색조건을 선택해주세요</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </article>
+</section>
+<aside>
+  <h4>바로가기메뉴</h4>
+  <ul>
+    <li><a class="quickmenu01" href="#none">계약담당자</a></li>
+    <li><a class="quickmenu02" href="#none">실적증명서 발급</a></li>
+    <li><a class="quickmenu03" href="#none">보안솔루션 설치</a></li>
+    <li><a class="quickmenu04" href="#none">자료실</a></li>
+    <li><a class="quickmenu05" href="#none">도움말</a></li>
+  </ul>
+</aside>
+</section>
+
+<footer>
+  <div class="fl">
+    <ul>
+      <li><a href="javascript:clause();">이용약관</a></li>
+      <li><a href="javascript:customer();">고객10훈</a></li>
+      <li><a href="{{ asset_base }}/spt/bbs/faqList.do?menuNo=63000">FAQ</a></li>
+      <li><a href="{{ asset_base }}/spt/bbs/qnaList.do?menuNo=62000">Q&amp;A</a></li>
+      <li><a href="javascript:policy();"><strong>개인정보처리방침</strong></a></li>
+    </ul>
+    <p>Copyright ⓒ KOREA NATIONAL RAILWAY. All rights reserved.</p>
+  </div>
+</footer>
+
+<script type="text/javascript">
+function searchContract() {
+  var fromValue = document.getElementById('fromDate').value || '';
+  var endValue = document.getElementById('endDate').value || '';
+  var fromDate = fromValue ? new Date(fromValue + 'T00:00:00') : null;
+  var endDate = endValue ? new Date(endValue + 'T23:59:59') : null;
+  var visibleCount = 0;
+  var rows = document.querySelectorAll('.contract-row');
+
+  rows.forEach(function (row) {
+    var rowDateText = row.getAttribute('data-date');
+    var rowDate = new Date(rowDateText + 'T12:00:00');
+    var inRange = true;
+
+    if (fromDate && rowDate < fromDate) inRange = false;
+    if (endDate && rowDate > endDate) inRange = false;
+
+    row.style.display = inRange ? '' : 'none';
+    if (inRange) visibleCount += 1;
+  });
+
+  document.getElementById('emptyRow').style.display = visibleCount === 0 ? '' : 'none';
+  var countEl = document.getElementById('visibleCount');
+  if (countEl) countEl.textContent = String(visibleCount);
+}
+document.addEventListener('DOMContentLoaded', function () {
+  if (window.jQuery && jQuery.fn.datepicker) {
+    jQuery('#fromDate, #endDate').datepicker({ dateFormat: 'yy-mm-dd' });
+  }
+  searchContract();
+});
+function openContractDetail(contractId) {
+  window.location.href = "{% url 'contract_detail' 0 %}".replace("/0/", "/" + contractId + "/");
+}
+function clause() { window.open('{{ asset_base }}/html/clause.html', '', 'width=700,height=585,top=150,left=100,scrollbars=yes'); }
+function policy() { window.open('https://www.kr.or.kr/sub/info.do?m=09160201'); }
+function customer() { window.open('{{ asset_base }}/html/customer10.html', '', 'width=715,height=585,top=150,left=100,scrollbars=yes'); }
+var ymd = '{{ server_date }}';
+var nextYmd = '{{ next_date }}';
+var hms = '{{ server_time }}'.split(':');
+var hour = parseInt(hms[0], 10);
+var minute = parseInt(hms[1], 10);
+var second = parseInt(hms[2], 10);
+setInterval(function () {
+  second += 1;
+  if (second === 60) { second = 0; minute += 1; }
+  if (minute === 60) { minute = 0; hour += 1; }
+  if (hour === 24) { hour = 0; $('.ymd').html(nextYmd); }
+  $('.hms').html(('0' + hour).slice(-2) + ':' + ('0' + minute).slice(-2) + ':' + ('0' + second).slice(-2));
+}, 1000);
+</script>
+</body>
+</html>

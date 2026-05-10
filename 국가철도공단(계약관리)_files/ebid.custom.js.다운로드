@@ -1,0 +1,1447 @@
+$ebid = {};
+
+/*****************/
+/*     POPUP     */
+/*****************/
+$ebid.popup = function(w, h, u, n) {
+	var a = n != null ? n : 'ebidPopup';
+    var o = 'top=100,left=100,width=' + w + ',height=' + h + ',toolbar=no,menubar=no,status=no,scrollbars=yes,resizable=yes';
+    var p = window.open(u, a, o);
+    p.focus();
+    return p;
+}
+
+/**********************/
+/*     DATEPICKER     */
+/**********************/
+$ebid.datepicker = function(el, options) {
+	if (!options) options = {};
+	if (!options.dateFormat) options.dateFormat = 'yy-mm-dd';
+	if (!options.monthNames) options.monthNames = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+	if (!options.dayNamesMin) options.dayNamesMin = ['일','월','화','수','목','금','토'];
+	if (!options.showMonthAfterYear) options.showMonthAfterYear = true;
+	if (options.buttonImage) {
+		options.showOn = 'both';
+		options.buttonImage = '/images/sub/icon_calendar02.png';
+	}
+	
+	$(el).each(function(){ this.setAttribute('default', this.value); });
+	$(el).blur(function(){
+		var v = this.value; var d = this.getAttribute('default');
+		if (v.split('-').length != 3) { v = this.value = d; return; }
+		if (v.length != 10) {
+			var vs = v.split('-');
+			if (vs[0].length != 4) vs[0] = d.split('-')[0];
+			if (vs[1].length != 2) {
+				if (isNaN(vs[1])) vs[1] = d.split('-')[1];
+				else if (parseInt(vs[1]) == 0) vs[1] = d.split('-')[1];
+				else if (parseInt(vs[1]) < 10) vs[1] = '0' + vs[1];
+			}
+			if (vs[2].length != 2) {
+				if (isNaN(vs[2])) vs[2] = d.split('-')[2];
+				else if (parseInt(vs[2]) == 0) vs[2] = d.split('-')[2];
+				else if (parseInt(vs[2]) < 10) vs[2] = '0' + vs[2]; 
+			}
+			v = this.value = vs.join('-');
+		}
+	})
+	
+	el.datepicker(options);
+}
+
+/*********************/
+/*     SERIALIZE     */
+/*********************/
+$ebid.getFormData = function(formNm) {
+	var params = {};
+	
+	//var elements = $('#'+formNm).find('input, select, textarea');
+	var elements = $(document[formNm]).find('input, select, textarea');
+	for (var i=0; i<elements.length; i++) {
+		params[elements[i].name] = elements[i].value;
+		if (elements[i].tagName == 'INPUT' && elements[i].type == 'checkbox' && !elements[i].checked) {
+			params[elements[i].name] = '';
+		}
+	}
+	
+	return params;
+}
+
+/********************/
+/*     VALIDATE     */
+/********************/
+$ebid.valid = {};
+$ebid.valid.required = function(frm, flds) {
+	for (var i in flds) {
+		var el = frm[i];
+		if (el.value == '') {
+			alert(flds[i]);
+			el.focus();
+			return false;
+		}
+	}
+	
+	return true;
+}
+
+
+/*****************/
+/*     NumberCheck    */
+/*****************/
+$(document).on("keyup", "input:text[numberOnly]", function(){
+	$(this).val( $(this).val().replace(/[^0-9]/gi,""));
+});
+
+/****************/
+/*     UTIL     */
+/****************/
+function download(a, o, i, n) {
+	var u = '/common/FileDown.do?atchFileId=' + encodeURI(encodeURIComponent(a)) + '&orignlFileNm=' + encodeURI(encodeURIComponent(o)) + '&atchDirId=' + i;
+	if (n) window.open(u);
+	else {document.frm.method = 'post'; document.frm.action = u; document.frm.submit(); }
+}
+
+/******************/
+/*     DIALOG     */
+/******************/
+$ebid.dialog = {};
+$d = null;
+$b = null;
+$ebid.dialog.open = function(options) {
+	if (!options) options = {};
+	if (!options.title) options['title'] = '경고메시지';
+	if (!options.html) options['html'] = document.getElementById('dialog-template');
+	if (!options.width) options['width'] = '300px';
+	
+	if (!document.getElementById('ebid-dialog-bg')) {
+		var bg = document.createElement('div');
+		bg.id = 'ebid-dialog-bg';
+		bg.setAttribute('style', 'width:100%;height:1000px;background-color:#000;opacity:0.2;position:absolute;top:0;left:0;display:none;z-index:999;');
+		
+		if ($('section.Sub').length > 0) {
+			var h = parseInt($('section.Sub')[0].getBoundingClientRect().height) + 80;
+			if (h > 1000) bg.style.height = h + 'px';
+		}
+		document.body.appendChild(bg);
+		$b = bg;
+	}
+	else {
+		$b = document.getElementById('ebid-dialog-bg');
+	}
+	
+	if (document.getElementById('ebid-dialog')) $d = document.getElementById('ebid-dialog');
+	else {
+		var s = document.createElement('section');
+		s.id = 'ebid-dialog';
+		s.className = 'Popup';
+		s.style.position = 'fixed';
+		s.style.width = options.width;
+		s.style.height = 'auto';
+		s.style.top = '100px';
+		s.style.left = '50%';
+		s.style.zIndex = '1000';
+		s.style.marginLeft = '-' + (parseInt(options.width)/2) + 'px';
+		
+		var t = document.createElement('h3');
+		t.innerHTML = options.title;
+		s.appendChild(t);
+		
+		var c = document.createElement('article');
+		c.className = 'popup_cont';
+		c.style.height = 'auto';
+		s.appendChild(c);
+		
+		c.appendChild(options.html);
+		
+		var ba = document.createElement('div');
+		ba.className = 'Closebox';
+		ba.style.textAlign = 'right';
+		s.appendChild(ba);
+		
+		if (options.btns) {
+			for (var i=0; i<options.btns.length; i++) {
+				var btn = options.btns[i];
+				var bt = document.createElement('button');
+				bt.type = 'button';
+				bt.innerHTML = btn.text;
+				bt.className = 'btn_t1';
+				bt.style.marginRight = '5px';
+				bt.addEventListener('click', btn.fn);
+				ba.appendChild(bt);
+			}
+		}
+		
+		var bt = document.createElement('button');
+		bt.type = 'button';
+		bt.innerHTML = '닫기';
+		bt.className = 'btn_t3';
+		bt.addEventListener('click', $ebid.dialog.hide);
+		ba.appendChild(bt);
+		
+		document.body.appendChild(s);
+		$d = s;
+	}
+	
+	$ebid.dialog.show();
+};
+
+$ebid.dialog.show = function() { if ($d && $b) { $d.style.display = ''; $b.style.display = ''; } }
+$ebid.dialog.hide = function() { if ($d && $b) { $d.style.display = 'none'; $b.style.display = 'none'; } }
+
+$ebid.dialog2 = {};
+$d2 = null;
+$ebid.dialog2.open = function(options) {
+	if (!options) options = {};
+	if (!options.title) options['title'] = '경고메시지';
+	if (!options.html) options['html'] = document.getElementById('dialog-template2');
+	if (!options.width) options['width'] = '300px';
+	
+	if (!document.getElementById('ebid-dialog-bg')) {
+		var bg = document.createElement('div');
+		bg.id = 'ebid-dialog-bg';
+		bg.setAttribute('style', 'width:100%;height:1000px;background-color:#000;opacity:0.2;position:absolute;top:0;left:0;display:none;z-index:999;');
+		
+		if ($('section.Sub').length > 0) {
+			var h = parseInt($('section.Sub')[0].getBoundingClientRect().height) + 80;
+			if (h > 1000) bg.style.height = h + 'px';
+		}
+		document.body.appendChild(bg);
+		$b = bg;
+	}
+	else {
+		$b = document.getElementById('ebid-dialog-bg');
+	}
+	
+	if (document.getElementById('ebid-dialog2')) $d = document.getElementById('ebid-dialog2');
+	else {
+		var s = document.createElement('section');
+		s.id = 'ebid-dialog2';
+		s.className = 'Popup';
+		s.style.position = 'fixed';
+		s.style.width = options.width;
+		s.style.height = 'auto';
+		s.style.top = '100px';
+		s.style.left = '50%';
+		s.style.zIndex = '1000';
+		s.style.marginLeft = '-' + (parseInt(options.width)/2) + 'px';
+		
+		var t = document.createElement('h3');
+		t.innerHTML = options.title;
+		s.appendChild(t);
+		
+		var c = document.createElement('article');
+		c.className = 'popup_cont';
+		c.style.height = 'auto';
+		s.appendChild(c);
+		
+		c.appendChild(options.html);
+		
+		var ba = document.createElement('div');
+		ba.className = 'Closebox';
+		ba.style.textAlign = 'right';
+		s.appendChild(ba);
+		
+		if (options.btns) {
+			for (var i=0; i<options.btns.length; i++) {
+				var btn = options.btns[i];
+				var bt = document.createElement('button');
+				bt.type = 'button';
+				bt.innerHTML = btn.text;
+				bt.className = 'btn_t1';
+				bt.style.marginRight = '5px';
+				bt.addEventListener('click', btn.fn);
+				ba.appendChild(bt);
+			}
+		}
+		
+		var bt = document.createElement('button');
+		bt.type = 'button';
+		bt.innerHTML = '닫기';
+		bt.className = 'btn_t3';
+		bt.addEventListener('click', $ebid.dialog2.hide);
+		ba.appendChild(bt);
+		
+		document.body.appendChild(s);
+		$d2 = s;
+	}
+	
+	$ebid.dialog2.show();
+};
+
+$ebid.dialog2.show = function() { if ($d2 && $b) { $d2.style.display = ''; $b.style.display = ''; } }
+$ebid.dialog2.hide = function() { if ($d2 && $b) { $d2.style.display = 'none'; $b.style.display = 'none'; } }
+
+
+/****************/
+/*     AJAX     */
+/****************/
+$ebid.ajax = function(options) {
+	if (!options) return;
+	if (!options.url) return;
+	if (!options.success) return;
+	
+	if (!options.data) options.data = {};
+	if (!options.type) options.type = 'post';
+	if (!options.dataType) options.dataType = 'json';
+	if (!options.async) options.async = false;
+	if (!options.error) options.error = function(e) { alert('처리중 오류가 발생하였습니다. 관리자에게 문의 하세요.')};
+	
+	$.ajax(options);
+}
+
+/*****************/
+/*     EVENT     */
+/*****************/
+$(document).ready(function(){
+	$('.number').bind('keydown', function(){
+		var code = event.keyCode;
+		var key = event.key;
+		var pass = [8,16,35,36,37,39,46,95,106];
+		if (pass.indexOf(code) > -1) return true;
+		
+		if (code != 8 && code != 9 && code != 46 && isNaN(key)) return false;
+	});
+	
+	$('.float').bind('keydown', function(){
+		var code = event.keyCode;
+		var key = event.key;
+		var pass = [8,16,35,36,37,39,46,95,106,110,190];	// 110,190 : .
+		if (pass.indexOf(code) > -1) return true;
+		if (code != 8 && code != 9 && code != 46 && isNaN(key)) return false;
+	});
+	
+	$('.comma').bind('keyup', function(){
+		var code = event.keyCode;
+		//var pass = [8,16,35,36,37,39,46,95,106];
+		var pass = [16,35,36,37,39,95,106];
+		if (pass.indexOf(code) > -1) return true;
+		
+		var val = this.value.replace(/,/g, '');
+		val = parseInt(val, 10);
+		if (isNaN(val)) return;
+		this.value = val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+	});
+	
+	$('input.search, input.ebid-search').keyup(function(){
+		if (event.keyCode == 13 && this.tagName == 'INPUT') {
+			if (search && typeof search == 'function') search();
+		}
+	});
+	
+	$('.bytes').keyup(function(){
+		var v = this.value, l = v.length, m = this.dataset.byte, b = 0, d = 0, s = null;
+		for (var i=0; i<l; i++) {
+			if (parseInt(escape(v.charAt(i)).length) > 4) b = b + 2;
+			else b = b + 1;
+			if (b <= m) d = i + 1;
+		}
+		if (b > m) { alert(m + ' Byte 이내로 입력하여 주십시오.'); this.value = v.substr(0, d); return; }
+		if (!this.nextElementSibling) { s = document.createElement('span'); s.style.color = 'gray'; this.parentNode.appendChild(s); }
+		else { s = this.nextElementSibling; }
+		s.innerHTML = b + ' Bytes';
+	});
+});
+
+$ebid.loading = {};
+$ebid.loading.show = function() {
+	if ($('.spinner').length == 0) {
+		var div = document.createElement('div');
+		div.className = 'spinner';
+		
+		var img = document.createElement('img');
+		img.id = 'spinImg'
+			
+		div.appendChild(img);
+		document.body.appendChild(div);
+	}
+	$('.spinner').show();
+	setTimeout('document.images["spinImg"].src="/images/sub/bigWaiting.gif"',200);
+}
+
+$ebid.loading.hide = function() {
+	$('.spinner').hide();
+}
+
+/*****************/
+/*     날짜계산기     */
+/*****************/
+$ebid.dateCalculator = {};
+$ebid.dateCalculator.dialog_id = 'calculator-dialog';
+$ebid.dateCalculator.start_id = ''; 
+$ebid.dateCalculator.end_id = '';
+$ebid.dateCalculator.result_id = '';
+
+$ebid.dateCalculator.init = function(dialog_id, start_id, end_id, result_id) {
+	
+	this.dialog_id = dialog_id;
+	this.start_id = start_id;
+	this.end_id = end_id;
+	this.result_id = result_id;
+	
+	$("#"+this.start_id).datepicker({
+		buttonImageOnly: true,
+		buttonImage : "http://ebid.kr.or.kr/images/sub/icon_calendar01.png"
+	});
+		
+	$("#"+this.dialog_id).dialog({
+		autoOpen: false,
+		width: 400,
+		height: 180,
+		title: "날짜계산기",
+		modal: true,
+		close: function() {
+			
+		}
+	});
+}
+
+$ebid.dateCalculator.show = function() {
+	$("#"+this.dialog_id).dialog("open");
+}
+
+$ebid.dateCalculator.exec = function() {
+	
+	var starDate = $('#'+this.start_id).val();
+	var endDate = $('#'+this.end_id).val();
+	
+	if(starDate == ""){
+		alert("기준년월일을 입력하세요.");
+		$('#'+this.start_id).focus();
+		return;
+	}
+
+	var now = moment(starDate).format('YYYY-MM-DD');
+	var add = moment(now).add(endDate-1, 'days').format('YYYY-MM-DD');
+	
+	
+	var week = new Array('일','월','화','수','목','금','토');
+	
+	var day = new Date(add).getDay();
+	
+	var dayLabel = week[day];
+	
+	var dispDay = add+'('+dayLabel+')';
+	
+	if(starDate != ""){
+		$('#'+this.result_id).html(dispDay);
+	}else{
+		$('#'+this.result_id).html(""); 
+	}
+	
+}
+
+/************************/
+/*     중복 submit 방지용     */
+/************************/
+$ebid.blocking = {};
+$ebid.blocking.dialog_id = 'blocking-dialog';
+
+$ebid.blocking.init = function(dialog_id, dialog_title, dialog_width, dialog_height) {
+	
+	this.dialog_id = dialog_id;
+	
+		
+	$("#"+this.dialog_id).dialog({
+		autoOpen: false,
+		width: dialog_width,
+		height: dialog_height,
+		title: dialog_title,
+		modal: true,
+		close: function() {
+			
+		}
+	});
+}
+$ebid.blocking.show = function() {
+	$("#"+this.dialog_id).dialog("open");
+}
+
+
+/******************/
+/*     MODULE     */
+/******************/
+// 직원검색 팝업창 표시
+function getUserInfoOpen(idx, codeFld, nameFld) {
+	var url	= '/mdl/search/userList.do?idx=' + idx + '&code=' + codeFld + '&name=' + nameFld;
+	$ebid.popup(440, 505, url, 'userInfo');
+}
+
+// 면허사항검색 팝업창 표시
+function getLicenseInfoOpen(licenseName, idx, codeFld, nameFld) {
+	var url	= '/mdl/search/licenseList.do?idx=' + idx + '&code=' + codeFld + '&name=' + nameFld + '&lnm=' + licenseName;
+	$ebid.popup(600, 614, url, 'licenseInfo');
+}
+
+// 면허사항검색 팝업창 표시(CALLBACK)
+function getLicenseInfoOpenCb(cb, idx) {
+	var url	= '/mdl/search/licenseList.do?cb=' + cb + '&idx=' + idx;
+	$ebid.popup(600, 614, url, 'licenseInfo');
+}
+
+// 업체검색 팝업창 표시
+function getEcInfoOpen(idx, codeFld, nameFld, cbFnNm) {
+	var url	= '/mdl/search/ecList.do?idx=' + idx + '&code=' + codeFld + '&name=' + nameFld;
+	if (cbFnNm) url += '&cb=' + cbFnNm;
+	$ebid.popup(900, 540, url, 'ecInfo');
+	// IeProcUserInfoCS get-f02
+}
+
+// 업체검색 팝업창 표시(callback사용)
+function getEcInfoOpenCb(cbFnNm) {
+	var url	= '/mdl/search/ecList.do?cb=' + cbFnNm;
+	$ebid.popup(900, 540, url, 'ecInfo');
+	// IeProcUserInfoCS get-f02
+}
+
+function getEcInfoOpenCb2(cbFnNm,ggBeonho) {
+	var url	= '/mdl/search/ecList.do?cb=' + cbFnNm+'&ggBeonho='+ggBeonho;
+	$ebid.popup(900, 540, url, 'ecInfo');
+	// IeProcUserInfoCS get-f02
+}
+
+// 발주계획검색 팝업창 표시
+function getBpInfoOpen(codeFld, nameFld, cbFnNm) {
+	var url	= '/mdl/search/bpList.do?code=' + codeFld + '&name=' + nameFld;
+	if (cbFnNm) url += '&cb=' + cbFnNm;
+	$ebid.popup(900, 505, url, 'bpInfo');
+}
+
+// WP검색 팝업창 표시
+function getWpInfoOpen(codeFld, cbFnNm) {
+	var url	= '/mdl/search/wpList.do?code=' + codeFld;
+	if (cbFnNm) url += '&cb=' + cbFnNm;
+	$ebid.popup(900, 500, url, 'wpInfo');
+	// IeProcCompanyCS get-f03
+}
+
+// 계약담당자 검색 팝업창 표시
+function getGyUserInfoOpen(idx, codeFld, nameFld) {
+	var url	= '/mdl/search/gyUserList.do?idx=' + idx + '&code=' + codeFld + '&name=' + nameFld;
+	$ebid.popup(440, 505, url, 'gyUserInfo');
+}
+/**************************************************************************************************/
+
+function comma2(obj) {
+    key = event.keyCode;
+    if( ( key == 13 )||( key == 9 )) {
+        return;
+    }
+    
+    if ( obj.value.charAt(0) == '0') {
+        obj.value = "";
+        return;
+    }
+    
+	obj.value=obj.value.replace(/[^0-9]/g,'');   // 숫자이외에는 입력불가 20071010 임계순 추가 
+    obj.value = CommaIns(obj.value);
+
+}
+
+function comma3(obj) {
+    key = event.keyCode;
+    if( ( key == 13 )||( key == 9 )) {
+        return;
+    }
+    if ( obj.value.charAt(0) == '0' || obj.value.charAt(0) == ''  ) {
+        obj.value = "0";
+        return;
+    }else{
+        obj.value = CommaIns(obj.value);
+    }
+}
+
+// , 입력시 경고창 발생
+function comma4(obj) {
+    key = event.keyCode;
+    if( ( key == 13 )||( key == 9 )) {
+        return;
+    }
+    if ( obj.value.indexOf(",") != -1 ) {
+        alert(", 는 입력할 수 없습니다. 다른문자로 입력해 주세요.");
+        obj.value = obj.value.replaceAll(',','')
+        return;
+    }
+}
+
+function dcmlChk(obj) {
+    key = event.keyCode;
+    if( ( key == 13 )||( key == 9 )) {
+        return;
+    }
+    
+    if ( obj.value.charAt(0) == '0') {
+        obj.value = "";
+        return;
+    }
+    
+	//obj.value=obj.value.replace(/[^0-9]/g,'');   // 숫자이외에는 입력불가 20071010 임계순 추가
+    obj.value=obj.value.replace(/[^1234567890.]/,'');
+}
+
+// 컴마 삽입(event 발생시 사용)
+function CommaIns(val) {
+    var vals = "";
+    var selind = 0;
+    vals = val.toString();
+    if ( (selind == 1) && (event.type == "keydown") ) {
+        selind = 0;
+        return "";
+    }
+    if ( vals.indexOf(".") != -1 ) {
+        var dotpos = vals.split(".");
+        if ( dotpos[1].length > 2 ) {
+            vals = vals.substring( 0, vals.length - 1);
+            if ( event.type == "keyup" ) alert("소숫점이하 두자리 까지만 입력이 가능합니다.");
+            return vals;
+        }
+    }
+    var pas = "";
+    comma=/,/gi;
+    var sol = dchk2(vals.replace(comma,''));
+    for ( i=0; i<sol.length; i++ ) {
+        pas += sol[i];
+    }
+    return pas;
+}
+
+// 컴마 및 도트 위치 계산(입력용 소숫점)
+function dchk2(num) {
+    num = num.toString();
+    var dot = 0;
+    var dottmp = new Array();
+    dot = ( num.indexOf(".") != -1 )? num.length - num.indexOf("."): 0;
+    var vlen = num.length - dot ;
+    var c = 1;
+    var tmp = new Array();
+    for ( i = vlen ; i > -1; i-- ) {
+        c++;
+        tmp[i] = ( ( c%3 == 0 ) && ( i != vlen - 1) )? num.charAt(i) + "," : num.charAt(i);
+    }
+    if ( dot > 1 ) {
+        num = num.split(".");
+        if ( num != null ) {
+            for ( i = 0; i < tmp.length; i++ ) {
+                dottmp[i] = tmp[i];
+            }
+            dottmp[tmp.length-1] = dottmp[tmp.length-1] + num[1];
+            return dottmp ;
+        }
+    }
+    return tmp;
+}
+
+// 소수점 둘째자리까지 표시
+function TwoIns() {
+    var e1 = event.srcElement;
+	var num ="0123456789.-";
+	event.returnValue = true;
+
+	for (var i=0;i<e1.value.length;i++)
+	{
+		if(-1 == num.indexOf(e1.value.charAt(i)))
+		event.returnValue = false;
+	}
+	
+	if (!event.returnValue)
+	e1.value="";
+	
+    var e1 = event.srcElement;
+    var vals = "";
+    vals = e1.value.toString();
+    
+    for (var i=0;i<1;i++)
+	{
+		if(vals.indexOf(".") != -1 )
+		e1.value = "0" + vals;
+	}
+
+	
+    if ( vals.indexOf(".") != -1 ) {
+        var dotpos = vals.split(".");
+        if ( dotpos[1].length > 2 ) {
+            vals = vals.substring( 0, vals.length - 1);
+            e1.value = vals;
+        } else if ( dotpos[1].length == 2 ){
+            e1.value = vals;
+        } else if ( dotpos[1].length == 1 ){
+            e1.value = vals + "0";
+        } else if ( dotpos[1].length == 0 ){
+            e1.value = vals + "00";
+        }
+    }else if(vals == null || vals == "" ){
+        e1.value = vals + "0.00";
+    }else {
+        e1.value = vals + ".00";
+    }
+}
+
+//key code check ( onkeydown에 사용)
+function chkCode() {
+    key = event.keyCode;
+    if ( key == 13 ) {      // 엔터,TAB
+        return true;
+    }
+    if ( key == 9 ) {
+        return true;
+    }
+    if ((key == 40) || (key == 38 )) {    // 위, 아래 화살표
+        event.returnValue = true;
+        return true;
+    }
+    if (( key > 95) && ( key < 106 )) {   // 우측 키패드 숫자 key
+        event.returnValue = true;
+        return true;
+    }
+    if (( key > 47) && ( key < 58 )) {    // 키보드 상단 숫자 key
+        event.returnValue = true;
+        return true;
+    }
+    if (( key == 37)||( key == 39 )||( key == 46)||( key == 8 )||( key == 16)) {  // 좌,우 화살표,DEL,BACKS,SHIFT,-
+        event.returnValue = true;
+        return true;
+    }
+
+    event.returnValue=false;
+    if ( event.type.toLowerCase() != "onkeydown" ) {
+        return false;
+    }
+    alert('숫자만 입력 가능합니다.');
+    return false;
+}
+
+/*******************************************************************************
+1. F U N C T I O N 명 : fnNumberField
+2. FUNCTION  기능설명 : 숫자만을 입력받을때 체크하는 function
+3.             작성자 : 권우택
+4.           Argument :
+5. Event				: onkeydown
+*******************************************************************************/
+function fnNumberField() {
+	var e1 = event.srcElement;
+	var num ="0123456789";
+	event.returnValue = true;
+
+	for (var i=0; i<e1.value.length; i++) {
+		if(-1 == num.indexOf(e1.value.charAt(i)))
+		event.returnValue = false;
+	}
+ 
+ 
+	if (!event.returnValue)
+	e1.value="";
+} // fnNumberField
+
+function fnNumberField4() {
+
+	var e1 = event.srcElement;
+	var num ="0123456789,";
+	event.returnValue = true;
+
+	for (var i=0;i<e1.value.length;i++)
+	{
+		if(-1 == num.indexOf(e1.value.charAt(i)))
+		event.returnValue = false;
+	}
+    
+    
+	if (!event.returnValue)
+	e1.value="";
+} // fnNumberField4
+
+
+
+
+
+/*******************************************************************************
+
+1. F U N C T I O N 명 : getJcejUserInfoOpen
+2. FUNCTION  기능설명 : 재취업자 검색 팝업창을 띄워준다.
+3.             작성자 : 임계순
+4.           Argument : openerCode   : 직원사번
+							openerName   : 직원명
+
+*******************************************************************************/
+function getJcejUserInfoOpen(frmname,openerCode,openerName,opener_birdt){
+	var name = "userinfo";
+	if (frmname == null) {
+		frmname = "";
+	}
+	if (openerCode == null) {
+		openerCode = "";
+	}
+	if (openerName == null) {
+		openerName = "";
+	}
+	
+	var frmsize = "top=100,left=200,width=500,height=550,toolbar=no,menubar=no,status=no,scrollbars=yes,resizable=yes";
+	var url = '/mdl/search/reEmploymentuserList.do' +
+			'?frmname=' + frmname +
+			'&opener_code='  + openerCode +
+			'&opener_name='  + openerName +
+			'&opener_birdt=' + opener_birdt;
+
+	mywin = window.open(url, name, frmsize);
+	mywin.focus();
+}
+
+
+/*******************************************************************************
+1. F U N C T I O N 명 : fnRealNumField
+2. FUNCTION  기능설명 : 실수를 입력받을때 체크하는 function
+3.             작성자 : 권우택
+4.           Argument : ctrl_name - 입력하는 필드 명
+*******************************************************************************/
+function fnRealNumField(ctrl_name)
+{
+ var in_str=ctrl_name.value;
+
+ // backspace key : event.keyCode = 8
+ // Tab         key : event.keyCode = 9
+ // delete    key : event.keyCode = 46
+ // enter     key : event.keyCode = 13
+ // end       key : event.keyCode = 35
+ // home      key : event.keyCode = 36
+ // 방향키(왼쪽)  : event.keyCode = 37
+ // 방향키(위)    : event.keyCode = 38
+ // 방향키(오른쪽): event.keyCode = 39
+ // 방향키(아래)  : event.keyCode = 40
+ // 숫자자판(위)  : event.keyCode = 48 ~ 57
+ // 숫자자판(오른쪽): event.keyCode = 96 ~ 105
+ // dot(.)        : event.keyCode = 190 || 110
+
+ if( !( (event.keyCode>47 && event.keyCode<58) ||
+        (event.keyCode>34 && event.keyCode<41) ||
+        (event.keyCode>47 && event.keyCode<58) ||
+        (event.keyCode>95 && event.keyCode<106) ||
+        (event.keyCode == 8) || (event.keyCode == 13) ||
+        (event.keyCode == 46) || (event.keyCode == 9) ||
+        (event.keyCode == 190) || (event.keyCode == 110)))
+   {
+     event.returnValue = false;
+   }
+   else if((event.keyCode == 190) || (event.keyCode == 110))
+   {
+     for (var i=0; i< in_str.length; i++)
+     {
+         // . 이 이미 입력 되었으면 다시 입력 되지 않도록 한다
+         if (in_str.charAt(i) == ".")
+         {
+             event.returnValue = false;
+         }
+       }
+ }
+} // fnRealNumField
+
+
+
+//소수점 둘째자리까지 표시
+function TwoIns() {
+    var e1 = event.srcElement;
+	var num ="0123456789.-";
+	event.returnValue = true;
+
+	for (var i=0;i<e1.value.length;i++)
+	{
+		if(-1 == num.indexOf(e1.value.charAt(i)))
+		event.returnValue = false;
+	}
+	
+	if (!event.returnValue)
+	e1.value="";
+	
+    var e1 = event.srcElement;
+    var vals = "";
+    vals = e1.value.toString();
+    
+    for (var i=0;i<1;i++)
+	{
+		if(vals.indexOf(".") != -1 )
+		e1.value = "0" + vals;
+	}
+
+	
+    if ( vals.indexOf(".") != -1 ) {
+        var dotpos = vals.split(".");
+        if ( dotpos[1].length > 2 ) {
+            vals = vals.substring( 0, vals.length - 1);
+            e1.value = vals;
+        } else if ( dotpos[1].length == 2 ){
+            e1.value = vals;
+        } else if ( dotpos[1].length == 1 ){
+            e1.value = vals + "0";
+        } else if ( dotpos[1].length == 0 ){
+            e1.value = vals + "00";
+        }
+    }else if(vals == null || vals == "" ){
+        e1.value = vals + "0.00";
+    }else {
+        e1.value = vals + ".00";
+    }
+}
+
+
+
+/*******************************************************************************
+1. F U N C T I O N 명 : setHanMoney
+2. FUNCTION  기능설명 : 숫자 금액을 한글로 변환한다.
+3.             작성자 : 권우택
+4.           Argument :
+*******************************************************************************/
+
+function setHanMoney(str, setField, fldNm) {
+	if (!str) return;
+	str = delComma(str,",");
+	str = delComma(str,"-");
+	var a1 = "일";
+	var a2 = "이";
+	var a3 = "삼";
+	var a4 = "사";
+	var a5 = "오";
+	var a6 = "육";
+	var a7 = "칠";
+	var a8 = "팔";
+	var a9 = "구";
+	var b1 = "십";
+	var b2 = "백";
+	var b3 = "천";
+	var b4 = "만";
+	var b5 = "억";
+
+	var set_str = "원";
+	var str_length = str.length;
+
+	for (var i = str_length; i > -1; i--){
+		for (var j = 1; j < str_length+1; j++){
+			if ( i == str_length-j ){
+
+				if ( str.charAt(i) != "0"){
+					if ( j == 2){
+						set_str = b1 + set_str ;
+					}
+					if ( j == 3){
+						set_str = b2 + set_str ;
+					}
+					if ( j == 4){
+						set_str = b3 + set_str ;
+					}
+					if ( j == 5){
+						set_str = b4 + set_str ;
+					}
+					if ( j == 6){
+						set_str = b1 + set_str ;
+					}
+					if ( j == 7){
+						set_str = b2 + set_str ;
+					}
+					if ( j == 8){
+						set_str = b3 + set_str ;
+					}
+					if ( j == 9){
+						set_str = b5 + set_str ;
+					}
+					if ( j == 10){
+						set_str = b1 + set_str ;
+					}
+					if ( j == 11){
+						set_str = b2 + set_str ;
+					}
+					if ( j == 12){
+						set_str = b3 + set_str ;
+					}
+				}else{
+					if (str_length < 9){
+						if ( j == 5){
+							set_str = b4 + set_str ;
+						}
+					}else{
+						if ( j == 9){
+							set_str = b5 + set_str ;
+						}
+						var k = 1;
+						if (str_length == 10){
+							k = k + 1;
+						}
+						if (str_length == 11){
+							k = k + 2;
+						}
+						if (str_length == 12){
+							k = k + 3;
+						}
+						if (str.charAt(k) == "0" && str.charAt(k+1) == "0" && str.charAt(k+2) == "0" && str.charAt(k+3) == "0" ){
+						}else{
+							if ( j == 5){
+								set_str = b4 + set_str ;
+							}
+						}
+					}
+				}
+
+				if (str.charAt(i) == "1"){
+					set_str = a1 + set_str ;
+				}
+				if (str.charAt(i) == "2"){
+					set_str = a2 + set_str ;
+				}
+				if (str.charAt(i) == "3"){
+					set_str = a3 + set_str ;
+				}
+				if (str.charAt(i) == "4"){
+					set_str = a4 + set_str ;
+				}
+				if (str.charAt(i) == "5"){
+					set_str = a5 + set_str ;
+				}
+				if (str.charAt(i) == "6"){
+					set_str = a6 + set_str ;
+				}
+				if (str.charAt(i) == "7"){
+					set_str = a7 + set_str ;
+				}
+				if (str.charAt(i) == "8"){
+					set_str = a8 + set_str ;
+				}
+				if (str.charAt(i) == "9"){
+					set_str = a9 + set_str ;
+				}
+			}
+	    }
+	}
+
+	if (setField && setField.tagName == 'INPUT') setField.value = "금"+set_str;
+	else document.getElementById(fldNm).innerHTML = "금"+set_str;
+}
+
+/*******************************************************************************
+1. F U N C T I O N 명 : delComma
+2. FUNCTION  기능설명 : 스트링에서 제거하고자 하는 값을 제거한다.
+3.             작성자 : 권우택
+4.           Argument :  str     : 원본 String
+                         token   : 제거하고자하는 값
+*******************************************************************************/
+function delComma(str,token) {
+	var retStr = '';
+	strArry = str.split(token);
+	var i=0;
+	while(strArry[i] != null){
+		retStr = retStr + strArry[i];
+		i = i + 1;
+	}
+	return retStr;
+}
+// 문자열에서 콤마제거
+
+
+
+// V1 대상 체크
+function fn_v1_check(f) {
+	var frm = document.frm;
+	
+		var v1Bmc = '';
+		
+		if (frm.fistl == null) {
+			alert('예산관리센터를 등록해주세요');
+			return;
+		}
+		
+		if (isNaN(frm.fistl.length)) {
+			v1Bmc += "'";
+			if(delComma(document.getElementsByName('moneyAmount')[0].value,",") > 0){
+				v1Bmc += document.getElementsByName('fistl')[0].value;
+			}
+			v1Bmc += "'";
+		}else {
+			for (var i=0; i<frm.fistl.length; i++) {
+				if (i == frm.fistl.length-1) {
+					v1Bmc += "'";
+					if(delComma(document.getElementsByName('moneyAmount')[i].value,",") > 0){
+						v1Bmc += document.getElementsByName('fistl')[i].value;
+					}
+					v1Bmc += "'";
+				}
+				else {
+					v1Bmc += "'";
+					if(delComma(document.getElementsByName('moneyAmount')[i].value,",") > 0){
+						v1Bmc += document.getElementsByName('fistl')[i].value;
+					}
+					v1Bmc += "',";
+				}
+			}
+		}
+		
+		var url = '/job/req/billReqV1Check.do?v1Bmc=' + v1Bmc;
+		
+		$.ajax({
+			url: url,
+			type: 'GET',
+			dataType: 'json',
+			success: function(msg) {
+				// var message = JSON.parse(data.data)["MESSAGE"];
+				fn_v1_result(msg, f);
+			},
+			error:function(e){
+				alert('잠시 후 다시 시도해주세요.');
+			}
+		});
+}
+
+// V1 대상 체크 결과 메세지
+function fn_v1_result(msg, f) {
+	
+	var alertMsg = '';
+	
+	if (msg.MESSAGE == 'success') {
+		if (document.frm.v1GongjaeYn.checked) {
+			alertMsg = '해당 수탁WP는 매입부가세 공제대상(V1)으로 관리되고 있지 않습니다. ';
+			alertMsg += '세무자문 회신 공문 확인 후 청구서 생성을 진행하시기 바랍니다. (비과세사업 : 공제대상 아님, X3 / 과세사업 : 매입부가세 공제대상, V1) \n\n';
+			alert(alertMsg);	
+		}
+		else {
+			// 청구서 생성
+			if (f == 'I') fn_req();
+			// 청구서 저장
+			else fn_ins();
+		}
+	}
+	else {
+		if (!document.frm.v1GongjaeYn.checked) {
+			alertMsg = '해당 청구 건의 수탁WP는 매입부가세 공제대상(V1)입니다. ';
+			alertMsg += '공제 대상 체크 여부를 확인 후 청구서 생성을 진행하여 주시기 바랍니다. \n\n';
+			alert(alertMsg);	
+		}
+		else {
+			// 청구서 생성
+			if (f == 'I') fn_req();
+			// 청구서 저장
+			else fn_ins();
+		}		
+	}
+}
+
+
+// 문자열의 Byte 크기 체크
+function fnGetByteLength(str) {
+	var length 	= 0;				// 문자열 길이(Byte 단위)
+	for (i = 0; i<str.length; i++) {
+		if (str.charCodeAt(i) > 127) length += 2;
+		else length += 1;
+	}
+    return length;
+}
+
+/*계약명 길이수 제한*/
+function fn_gyeyagmyeong_chk(text,max,name){
+	
+	var inputText = text.value;			// 이벤트가 일어난 컨트롤의 value 값c
+	var textLeng = inputText.length;	// 전체길이
+	var textLimit = max;				// 제한할 글자수 크기
+	var textByte = 0;					// 한글일경우는 2 그밗에는 1을 더함
+	var checkOneChar = '';				// 한글자씩 검사한다
+		
+	for(var i = 0; i<textLeng;i++){
+		checkOneChar = inputText.charAt(i);
+		
+		if(parseInt(escape(checkOneChar).length) > 4 ){
+			textByte = textByte+2;
+		}else{
+			textByte = textByte+1;
+		}
+		
+		if(textByte <= textLimit){
+			limitLeng = i + 1;
+		}
+	}
+	
+	if(textByte > textLimit){
+		alert(name + '을 ' + textLimit + 'Byte 이내로 입력하여 주십시오. \n ( 현재 ' + textByte + ' Byte )');
+		return false;
+	}else{
+		return true;
+	}
+	
+}
+
+
+/*******************************************************************************
+1. F U N C T I O N 명 : LimitAttach
+2. FUNCTION  기능설명 : 엑셀 파일 입출력 불러오기
+3.             작성자 : 권우택
+4.           Argument :
+*******************************************************************************/
+function LimitAttach(form, file_name,file_type) {
+	extArray = new Array(file_type);
+	allowSubmit = false;
+	if (!file_name) return;
+		while (file_name.indexOf("\\") != -1)
+			file_name = file_name.slice(file_name.indexOf("\\") + 1);
+			ext = file_name.slice(file_name.lastIndexOf(".")).toLowerCase();
+		for (var i = 0; i < extArray.length; i++) {
+			if (extArray[i] == ext) { allowSubmit = true; break; }
+		}
+	if (allowSubmit) //form.submit();
+	return true;
+	else
+	return false;
+}
+
+/*******************************************************************************
+1. F U N C T I O N 명 : fnGetLength
+2. FUNCTION  기능설명 : 입력된 문자열의 길이를 얻는다.(한글포함)
+3.             작성자 : 권우택
+4.           Argument : 폼명, 객체ID문자열
+5.             사용예 : fnGetLength('form_save', 'ID_DITC_CNTN')
+*******************************************************************************/
+function fnGetLength(form_name, input_name) {
+	var input_str;				// 입력된 문자열
+	var len;					// 문자열 길이(Unicode단위)
+	var	cur_size = 0;			// 문자열 길이(Byte단위)
+
+	// 문자열과 문자열 길이를 구한다.
+	input_str = eval("document." + form_name + "." + input_name).value;
+	len = input_str.length;
+
+	// Unicode인지 체크하여 문자열 길이를 Byte단위로 구한다.
+	for (i=0; i<len; i++)
+	{
+		if (input_str.charCodeAt(i) > 127)
+			cur_size += 2;
+		else
+			cur_size += 1;
+	}
+	return cur_size;
+} // fnGetLength
+
+/*******************************************************************************
+1. F U N C T I O N 명 : uploadChk
+2. FUNCTION  기능설명 : 업로드 파일 확장자 체크
+3.             작성자 : 임계순
+4.           Argument :
+5. Event			   	 : 
+6. Date				 : 2012-10-02
+*******************************************************************************/
+function uploadChk(filename){
+	
+	var chkList = 'hwpx,xlsm,psd,ttf,mp4,hwp,hwx,hwt,txt,ppt,pptx,csv,xls,xlsx,doc,docx,jpg,jpeg,png,gif,tif,tiff,bmp,zip,alz,egg,7z,pdf,dwg,dws,dxf,dwt,plt,rbid,tsn';
+	var chkArr = chkList.split(',');
+	var ret = false;
+	
+	var fileNm = filename.substring(filename.lastIndexOf('.') + 1).toLowerCase();
+
+	for (var i=0; i<chkArr.length; i++) {		
+		if(chkArr[i] == fileNm) {			
+			ret = true;
+			break;			
+		}
+	}
+	
+	// 허용된 확장자를 제외한 파일 업로드시 경고창 표시
+	if (!ret) alert('확장자가 ' +fileNm+ ' 인 파일은 업로드할 수 없습니다.');
+	
+	return ret;
+}
+
+/*******************************************************************************
+1. F U N C T I O N 명 : uploadChkSpclChar
+2. FUNCTION  기능설명 : 업로드 파일 특수문자 포함여부 체크
+3.             작성자 : 이민행
+4.           Argument :
+5. Event			   	 : 
+6. Date				 : 2019-01-15
+*******************************************************************************/
+function uploadChkSpclChar(fileUploader){
+	
+	var spclCharList = "',&,<,>";
+	var spclCharArr = spclCharList.split(',');
+	var isChk = false;
+	
+	for (var i = 0; i < spclCharArr.length; i++) {
+		if (fileUploader.indexOf(spclCharArr[i]) != -1) {
+			alert('첨부파일명에 특수문자 [' + spclCharArr[i] + ']' + '가 포함된 파일은 업로드할 수 없습니다.');
+			isChk = true;
+			break;
+		}
+	}
+	
+	return isChk;
+}
+
+// TODO : 구조달에서 사용(isNumber)
+// TODO : 전자정부 공통 js와 function명 중복
+function isNum(inputVal) {
+    oneDecimal = false;
+
+    var inputStr = inputVal.toString();
+    var oneChar;
+
+    for( var i = 0 ; i < inputStr.length ; i++ ) {
+        oneChar = inputStr.charAt(i);
+        if( i == 0 && oneChar == "-" ) {
+            continue;
+        }
+        if( oneChar == "." && !oneDecimal ) {
+            oneDecimal = true;
+            continue;
+        }
+        if( oneChar < "0" || oneChar > "9" ) {
+            if( oneChar != "-" )
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+// 기존 : fn_diffDate
+// Y : 1년 초과의 경우
+// N : 1년 이하의 경우
+function fnDiffDate(fromDate, endDate) {
+	var day = 1000 * 60 * 60 * 24;
+	var diffDay = (endDate.getTime() - fromDate.getTime()) / day;
+
+	if (diffDay > 365) return 'Y';
+	else return 'N';
+}
+
+function inputCheckSpecial(chk_value){
+
+	var data = chk_value;
+	 
+	for (var i=0; i < data .length; i++){
+		var ch_char = data .charAt(i);
+		  
+		var ch=ch_char.charCodeAt();
+		if( (ch >= 33 && ch <= 38) || (ch >= 59 && ch <= 64) || (ch >= 91 && ch <= 96)){
+			alert("특수문자 " +ch_char+ " 를 사용할 수 없습니다");
+			return false;
+		}
+	}
+	return true;
+}
+
+/* ********************************************************
+* 필드값 Number 체크 함수
+******************************************************** */
+function checkNumber(str) {
+   var flag=true;
+   if (str.length > 0) {
+       for (i = 0; i < str.length; i++) {
+           if (str.charAt(i) < '0' || str.charAt(i) > '9') {
+               flag=false;
+           }
+       }
+   }
+   return flag;
+}
+
+// 계약관리부서 검색
+function openGM_GR_Info(frmname, openerCode, openerName) {
+	var url = "/mdl/search/purchsGrpList.do?frmname="+frmname+"&openerCode="+openerCode+"&openerName="+openerName;
+	$ebid.popup(415, 502, url, 'purchsGrp');
+}
+
+
+/*******************************************************************************
+1. F U N C T I O N 명 : sizeCheck
+2. FUNCTION  기능설명 : 첨부파일 사이즈 체크
+3.             작성자 : 임계순
+4. Argument 		 : fTarget(파일 object), checkSize(체크 파일 사이즈)
+5. Event			 : onchange
+6. Date				 : 2018-11-29
+*******************************************************************************/
+function sizeCheck(fTarget, checkSize){
+	var maxSize = checkSize * 1024 * 1024;
+	var file = fTarget.files[0];	//첫번째 배열에 파일정보가 들어 있으므로 항상 [0]을 사용
+	
+	if(file.size > maxSize){
+		alert("첨부파일 사이즈는 " + checkSize + "MB이내로 등록해주세요.");
+		fTarget.value="";
+		return;
+	}
+}
+
+
+
+/*******************************************************************************
+1. F U N C T I O N 명 : calDateRange
+2. FUNCTION  기능설명 : 날짜계산
+3.             작성자 : 임계순
+4. Argument 		 : val1(시작일 YYYY-MM-DD), val2(종료일 YYYY-MM-DD)
+5. Event			 : submit
+6. Date				 : 2020-02-27
+*******************************************************************************/
+function calDateRange(val1, val2){
+	var FORMAT = "-";
+	
+	// FORMAT을 포함한 길이 체크
+	if(val1.length != 10 || val2.length != 10){
+		return null;
+	}
+	
+	// FORMAT이 있는지 체크
+	if(val1.indexOf(FORMAT)<0 || val2.indexOf(FORMAT)<0){
+		return null;
+	}
+	
+	var start_dt = val1.split(FORMAT);
+	var end_dt = val2.split(FORMAT);
+
+	start_dt[1] = (Number(start_dt[1])-1) + "";
+	end_dt[1] = (Number(end_dt[1])-1) + "";
+	
+	var from_dt = new Date(start_dt[0], start_dt[1], start_dt[2]);
+	var to_dt = new Date(end_dt[0], end_dt[1], end_dt[2]);
+	
+	return (to_dt.getTime() - from_dt.getTime()) / 1000 / 60 / 60 / 24;
+	
+}
+
+
+
+/*******************************************************************************
+1. F U N C T I O N 명 : getUTF8ByteSize
+2. FUNCTION  기능설명 : UTF8 문자열 BYTE체크
+3.             작성자 : 임계순
+4. Argument 		 : str(문자열)
+5. Event			 : submit
+*******************************************************************************/
+function getUTF8ByteSize(str, cheSize){
+	
+	const encoder = new TextEncoder();
+	const byteArray = encoder.encode(str);
+	return byteArray.length;
+	
+	if(byteLength >= cheSize){
+		return false;
+	}else{
+		return true;
+	}
+}
+
+
+/*******************************************************************************
+1. F U N C T I O N 명 : getEUCKRByteSize
+2. FUNCTION  기능설명 : EUCKR 문자열 BYTE체크
+3.             작성자 : 임계순
+4. Argument 		 : str(문자열)
+5. Event			 : submit
+*******************************************************************************/
+function getEUCKRByteSize(str, cheSize){
+	var byteLength = 0;
+	for(var i = 0; i < str.length; i++){
+		const charCode = str.charCodeAt(i);
+
+		if(charCode >= 0xAc00 && charCode<= 0xD7A3){
+			byteLength += 2;	// 한글은 2바이트
+		} else {
+			byteLength += 1;	// 나머지는 1바이트
+		}
+	}
+
+	if(byteLength >= cheSize){
+		return false;
+	}else{
+		return true;
+	}
+}
+
+

@@ -1,0 +1,354 @@
+function getWNCertInfo(certID, cmd, callback) {
+    function getDateFormat(d) {
+        var yy = d.getFullYear();
+        var mm = d.getMonth() + 1;
+        var dd = d.getDate();
+        return [yy, (mm > 9 ? '' : '0') + mm, (dd > 9 ? '' : '0') + dd].join('-');
+    }
+
+    function getIssuerName(id) {
+        id = id.toLowerCase();
+        var issuers = {
+            "kica": "한국정보인증",
+            "crosscert": "한국전자인증",
+            "yessign": "금융결제원",
+            "signkorea": "코스콤",
+            "kisa": "한국인터넷진흥원"
+        };
+        var rslt = issuers[id];
+
+        return typeof rslt === "undefined" ? "unknown" : rslt;
+    }
+
+    webnpki.getCertificateList().then(function(certList) {
+        console.log('result ', certList);
+        var i = certID - 1;
+        var obj = {};
+        obj.mediaType = "BROWSER";
+        obj.extraValue = "NULL";
+
+        obj.cn = certList[i].getSubjectRDNs().CN;
+        obj.username = certList[i].getSubjectRDNs().CN;
+        obj.index = certID;
+
+        var tmp = certList[i].getIssuerRDNs().O;
+        var issuerName = getIssuerName(tmp);
+
+        obj.issuerToName = issuerName;
+        obj.issuerToString = issuerName;
+        obj.oid = certList[i].getPolicyID();
+        obj.policy = certList[i].getPolicyID();
+        obj.todate = getDateFormat(certList[i].getNotAfter());
+        obj.validateTo = getDateFormat(certList[i].getNotAfter());
+        obj.validateFrom = getDateFormat(certList[i].getNotBefore());
+        obj.usageToName = certList[i].getPolicyString();
+        obj.policyToName = certList[i].getPolicyString();
+        obj.userDN = certList[i].getSubjectDN();
+        obj.issueDN = certList[i].getIssuerDN();
+        obj.version = "Version " + certList[i]._fo.version;
+        obj.signatureAlgorithmID = certList[i].getSignAlgorithm();
+        obj.keySize = certList[i].getKeySize();
+        obj.certPem = certList[i].toPem();
+        obj.ERROR_CODE;
+
+        callback(cmd, obj);
+    }).catch(function(e) {
+        console.log(e);
+        callback({});
+    });
+}
+
+function getVIDRandom(ID, password, cmd, callback) {
+    webnpki.getCertificateList().then(function(o) {
+        var certificate = o[ID - 1];
+
+        var options = {
+            outputEncoding: "base64", // 'hex' | 'base64' (default: base64)
+        };
+
+        webnpki.getVidRandom(certificate, password, options, function(vidData, error) {
+            var rslt = { certID: ID };
+
+            if (typeof error === 'undefined') {
+                rslt.vidRandom = vidData; // 이런식으로 Set 하면 됨.
+            } else {
+                rslt.ERROR_CODE = error.code;
+                rslt.ERROR_MESSAGE = error.message;
+            }
+            callback(cmd, rslt);
+        });
+    }).catch(function(e) {
+        getCertListError(e);
+    });
+}
+
+function envelop(ID, kmCert, plain, cmd, callback) {
+    webnpki.getCertificateList().then(function(o) {
+        var certificate = o[ID - 1];
+        var options = {
+            charset: "euckr", // 'euckr' | 'utf8' (default: euckr)
+            cipherAlg: "seedCBC", // 'aes128-CBC' | 'aes192-CBC' | 'aes256-CBC' | 'seedCBC' (default: seedCBC)
+            outputEncoding: "pem" // 'hex' | 'base64' | 'pem' (default: pem)
+        };
+        webnpki.envelop(kmCert, plain, options, function(envelopData, error) {
+            var rslt = { certID: ID };
+            if (typeof error === 'undefined') {
+                rslt.generatePKCS7EnvelopedData = envelopData; // 이런식으로 Set 하면 됨.
+            } else {
+                rslt.ERROR_CODE = error.code;
+                rslt.ERROR_MESSAGE = error.message;
+            }
+            callback(cmd, rslt);
+        });
+
+    }).catch(function(e) {
+        getCertListError(e);
+    });
+}
+
+
+function signedEnvelop(ID, kmCert, plain, password, cmd, callback) {
+    webnpki.getCertificateList().then(function(o) {
+        var certificate = o[ID - 1];
+
+        var options = {
+            charset: "utf8", // 'euckr' | 'utf8' (default: euckr)
+            digestAlg: "sha256", // 'sha1' | 'sha256' | 'sha512' (default: 인증서 서명에 사용한 해쉬 알고리즘)
+            cipherAlg: "seedCBC", // 'aes128-CBC' | 'aes192-CBC' | 'aes256-CBC' | 'seedCBC' (default: seedCBC)
+            outputEncoding: "pem" // 'hex' | 'base64' | 'pem' (default: pem)
+        };
+
+        webnpki.signAndEnvelop(kmCert, certificate, password, plain, options, function(signedEnvelopData, error) {
+            var rslt = { certID: ID, browser: true };
+
+            if (typeof error === 'undefined') {
+                rslt.generatePKCS7SignedAndEnvelopedData = signedEnvelopData; // 이런식으로 Set 하면 됨.
+            } else {
+                rslt.ERROR_CODE = error.code;
+                rslt.ERROR_MESSAGE = error.message;
+            }
+            callback(cmd, rslt);
+        });
+    }).catch(function(e) {
+        getCertListError(e);
+    });
+}
+
+
+
+function p1Sign(ID, plain, password, cmd, callback) {
+    webnpki.getCertificateList().then(function(o) {
+        var certificate = o[ID - 1];
+
+        var options = {
+            charset: "euckr", // 'euckr' | 'utf8' (default: euckr)
+            digestAlg: "sha256", // 'sha1' | 'sha256' | 'sha512' (default: 인증서 서명에 사용한 해쉬 알고리즘)
+            outputEncoding: "base64" // 'hex' | 'base64' (default: base64)
+        };
+
+        webnpki.signPkcs1(certificate, password, plain, options, function(signedData, error) {
+            var rslt = { certID: ID, browser: true };
+
+            if (typeof error === 'undefined') {
+                rslt.generateSignatureData = signedData; // 이런식으로 Set 하면 됨.
+            } else {
+                rslt.ERROR_CODE = error.code;
+                rslt.ERROR_MESSAGE = error.message;
+            }
+            callback(cmd, rslt);
+        });
+    }).catch(function(e) {
+        getCertListError(e);
+    });;
+}
+
+function p7Sign(ID, password, plain, cmd, callback) {
+    webnpki.getCertificateList().then(function(o) {
+        var certificate = o[ID - 1];
+
+        var options = {
+            charset: "utf8", // 'euckr' | 'utf8' (default: euckr)
+            digestAlg: "sha256", // 'sha1' | 'sha256' | 'sha512' (default: 인증서 서명에 사용한 해쉬 알고리즘)
+            outputEncoding: "pem", // 'hex' | 'base64' | 'pem' (default: pem)
+            signedDataOnly: false // true | false (default: false)
+        };
+
+        webnpki.sign(certificate, password, plain, options, function(signedData, error) {
+            var rslt = { certID: ID, browser: true };
+
+            if (typeof error === 'undefined') {
+                rslt.generatePKCS7SignedData = signedData; // 이런식으로 Set 하면 됨.
+            } else {
+                rslt.ERROR_CODE = error.code;
+                rslt.ERROR_MESSAGE = error.message;
+            }
+            callback(cmd, rslt);
+        });
+
+    }).catch(function(e) {
+        getCertListError(e);
+    });
+}
+
+function verifyVid(ID, idn, password, cmd, callback) {
+    webnpki.getCertificateList().then(function(o) {
+        var certificate = o[ID - 1];
+
+        webnpki.verifyVid(certificate, idn, password, function(verifyResult, error) {
+            var rslt = { certID: ID, browser: true };
+
+            if (typeof error === 'undefined') {
+                rslt.verifyVID = verifyResult;
+            } else {
+                rslt.ERROR_CODE = error.code;
+                rslt.ERROR_MESSAGE = error.message;
+            }
+            callback(cmd, rslt);
+        });
+    }).catch(function(e) {
+        getCertListError(e);
+    });
+}
+
+function encodeBase64(str, charset, cmd, callback) {
+    var rslt = {};
+    if (str === undefined) {
+        rslt.ERROR_CODE = "UNDEFINED ERROR.";
+        rslt.ERROR_MESSAGE = "입력값이 없습니다.";
+
+        callback(cmd, rslt);
+        return
+    }
+
+    try {
+        rslt = { encodeBase64Data: webnpki.bin.encodeBase64(webnpki.bin.decodeString(str, charset)) }
+    } catch (error) {
+        rslt.ERROR_CODE = "INVALID_PARAM";
+        rslt.ERROR_MESSAGE = "입력 값이 잘못되었습니다.";
+    }
+
+    callback(cmd, rslt);
+}
+
+function decodeBase64(str, charset, cmd, callback) {
+    var rslt = {};
+    if (str === undefined) {
+        rslt.ERROR_CODE = "UNDEFINED ERROR.";
+        rslt.ERROR_MESSAGE = "입력값이 없습니다.";
+
+        callback(cmd, rslt);
+        return
+    }
+
+    try {
+        rslt = { decodeBase64Data: webnpki.bin.encodeString(webnpki.bin.decodeBase64(str), charset) }
+    } catch (error) {
+        rslt.ERROR_CODE = "INVALID_PARAM";
+        rslt.ERROR_MESSAGE = "입력 값이 잘못되었습니다.";
+    }
+
+    callback(cmd, rslt);
+}
+
+function rsaEncrypt(key, message, paddingAlg, cmd, callback) {
+    var rslt = {};
+    if (!key && !message && !paddingAlg) {
+        rslt.ERROR_CODE = "UNDEFINED ERROR.";
+        rslt.ERROR_MESSAGE = "입력값이 없습니다.";
+
+        callback(cmd, rslt);
+        return;
+    }
+
+    // decode Message
+    message = webnpki.bin.decodeHex(message);
+
+    try {
+        rslt = { rsaEncrypt: webnpki.bin.encodeBase64(webnpki.crypto.rsaEncrypt(key, message, paddingAlg)) }
+    } catch (error) {
+        rslt.ERROR_CODE = "INVALID_PARAM";
+        rslt.ERROR_MESSAGE = "입력 값이 잘못되었습니다.";
+    }
+
+    callback(cmd, rslt);
+}
+
+function digest(hashAlg, message, cmd, callback) {
+    var rslt = {};
+    if (!hashAlg && !message) {
+        rslt.ERROR_CODE = "UNDEFINED ERROR.";
+        rslt.ERROR_MESSAGE = "입력값이 없습니다.";
+
+        callback(cmd, rslt);
+        return;
+    }
+
+    try {
+        rslt = { generateHashValue: webnpki.bin.encodeBase64(webnpki.crypto.digest(hashAlg, message)) }
+    } catch (error) {
+        rslt.ERROR_CODE = "INVALID_PARAM";
+        rslt.ERROR_MESSAGE = "입력 값이 잘못되었습니다.";
+    }
+
+    callback(cmd, rslt);
+}
+
+function symmetricEncrypt(alg, mode, message, options, cmd, callback) {
+    var rslt = {};
+    if (!alg && !mode && !message) {
+        rslt.ERROR_CODE = "UNDEFINED ERROR.";
+        rslt.ERROR_MESSAGE = "입력값이 없습니다.";
+
+        callback(cmd, rslt);
+        return;
+    }
+
+    webnpki.cipher = webnpki.crypto.createCipher(alg, mode);
+    if (webnpki.key) {
+        webnpki.cipher.init(true, webnpki.key);
+    } else {
+        webnpki.cipher.init(true);
+    }
+
+    if (!options)
+        options = {};
+
+    if (!options.charset)
+        options.charset = "utf8";
+
+    message = webnpki.bin.decodeString(message, options.charset);
+
+    try {
+        rslt = { symmetricEncryptData: webnpki.bin.encodeBase64(webnpki.cipher.final(message)) };
+        webnpki.key = webnpki.cipher.getKey(); // Reuse the Key, this sessions
+    } catch (error) {
+        rslt.ERROR_CODE = "INVALID_PARAM";
+        rslt.ERROR_MESSAGE = "입력 값이 잘못되었습니다.";
+    }
+
+    callback(cmd, rslt);
+}
+
+function getEncryptedKey(serverCert, cmd, callback) {
+    var rslt = {};
+    if (!serverCert) {
+        rslt.ERROR_CODE = "UNDEFINED ERROR.";
+        rslt.ERROR_MESSAGE = "입력값이 없습니다.";
+
+        callback(cmd, rslt);
+        return;
+    }
+
+    try {
+        rslt = { getSymmetricKey: webnpki.bin.encodeBase64(webnpki.cipher.getEncryptedKey(serverCert)) };
+    } catch (error) {
+        rslt.ERROR_CODE = "INVALID_PARAM";
+        rslt.ERROR_MESSAGE = "입력 값이 잘못되었습니다.";
+    }
+
+    callback(cmd, rslt);
+}
+
+function getCertListError(e) {
+    console.log('webnpki.getCertificateList Error: ', e);
+}

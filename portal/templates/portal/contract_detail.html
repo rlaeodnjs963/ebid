@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <title>국가철도공단 KR전자조달시스템</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge" />
+    <link rel="shortcut icon" href="https://kr.or.kr/images/common/kr.ico" />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="{{ asset_base }}/css/base.css"
+    />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="{{ asset_base }}/css/sub.css"
+    />
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="{{ asset_base }}/css/jquery-ui-1.11.4.custom.min.css"
+    />
+    <script
+      type="text/javascript"
+      src="{{ asset_base }}/js/jquery-1.12.0.min.js"
+    ></script>
+    <script
+      type="text/javascript"
+      src="{{ asset_base }}/js/jquery-ui-1.11.4.custom.min.js"
+    ></script>
+    <style>
+      .doc-table td,
+      .doc-table th {
+        font-size: 12px;
+      }
+      .doc-note {
+        padding: 8px 0;
+        font-size: 12px;
+      }
+      .click-muted {
+        color: #666;
+      }
+      .doc-table .tbl03 {
+        margin: 0;
+        border-collapse: collapse;
+      }
+      .doc-table .tbl03 + .tbl03 {
+        margin-top: 0;
+        border-top: 1px solid #bfbfbf;
+      }
+      .doc-table textarea {
+        width: 98%;
+        border: 1px solid #a7a7a7;
+        background: #f7f7f7;
+        resize: none;
+      }
+      .bottom-actions {
+        text-align: right;
+        margin: 8px 0 2px;
+      }
+      .popup-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.35);
+        z-index: 9998;
+        display: none;
+      }
+      .popup-panel {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 900px;
+        max-width: 95vw;
+        background: #fff;
+        z-index: 9999;
+        border: 1px solid #3a3a3a;
+        display: none;
+      }
+      .popup-head {
+        background: #0a3d86;
+        color: #fff;
+        padding: 8px 12px;
+        font-weight: 700;
+      }
+      .popup-head .mark {
+        color: #ffd400;
+        margin-right: 6px;
+      }
+      .popup-body {
+        padding: 0;
+      }
+      .popup-body table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .popup-body th,
+      .popup-body td {
+        border: 1px solid #c8c8c8;
+        padding: 8px 10px;
+        font-size: 14px;
+        text-align: left;
+      }
+      .popup-close {
+        padding: 12px;
+        text-align: right;
+      }
+    </style>
+  </head>
+  <body style="width: 100%; min-width: 980px">
+    <header>
+      <h1>
+        <a href="{% url 'home' %}"
+          ><img
+            src="{{ asset_base }}/images/common/logo.png"
+            alt="국가철도공단 전자조달시스템"
+        /></a>
+      </h1>
+      <nav class="GNB">
+        <ul>
+          <li><a href="#none">입찰관리</a></li>
+          <li><a href="{% url 'contract_list' %}">계약관리</a></li>
+          <li><a href="#none">청구관리</a></li>
+          <li><a href="#none">공개견적</a></li>
+          <li><a href="#none">업체정보</a></li>
+          <li><a href="#none">고객지원</a></li>
+          <li><a href="#none">나의업무</a></li>
+        </ul>
+      </nav>
+    </header>
+
+    <section class="Sub">
+      <section class="Left">
+        <nav class="LNB">
+          <p class="server_time server_time2">
+            <span class="ymd" style="color: #fff">{{ server_date }}</span>
+            &nbsp; <span class="hms">{{ server_time }}</span>
+          </p>
+          <p class="server_time server_time1">
+            <span class="ymd" style="color: #fff">{{ server_date }}</span>
+            &nbsp; <span class="hms">{{ server_time }}</span>
+          </p>
+          <div
+            class="server_time_arm arm_left_arrow"
+            style="left: 235px; top: 3px"
+          >
+            모든 입찰은 서버시간을 기준으로 합니다.
+          </div>
+          <ul id="sidemenu">
+            <li class="M_Lock">
+              <a href="{% url 'contract_list' %}">계약서조회(완료)</a>
+            </li>
+            <li><a href="#none">단순데이터변경</a></li>
+          </ul>
+        </nav>
+
+        <div class="sub_myjob">
+          <h3>나의업무현황</h3>
+          <div class="sub_myjob_top">
+            <form action="{% url 'logout' %}" method="post">
+              {% csrf_token %}
+              <nobr class="user">{{ business_no }}</nobr>
+              <button class="btn_t1" id="logout" type="submit">로그아웃</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="Center">
+        <article>
+          <div class="Center_top">
+            <h3>완료</h3>
+            <p class="title_comment">전자조달 계약관리 입니다.</p>
+            <p class="Path">
+              <a href="{% url 'home' %}">홈</a> &gt;
+              <a href="#none">나의업무</a> &gt; <strong>계약관리</strong>&nbsp;
+            </p>
+          </div>
+        </article>
+
+        <article class="form_table" style="padding: 3px">
+          <div class="Btn_Group1" style="padding: 0">
+            <button class="btn_t2" type="button" onclick="window.print()">
+              출력
+            </button>
+          </div>
+        </article>
+
+        <article class="form_table">
+          <p class="input_comment01">
+            ※ 전자보증증권이 필요한 경우 발급시기는 업체확인 이후부터 이며
+            나라장터 조회 번호는 :
+            <strong>2024-3-010-000000-01</strong>(총계약번호)입니다.
+          </p>
+          <div class="Btn_Group1">
+            <button class="btn_t1" type="button">공동협정서</button>
+            <button class="btn_t2" type="button">계약서 다운로드</button>
+            <button class="btn_t2" type="button">보증서</button>
+          </div>
+        </article>
+
+        <article class="List_Area doc-table">
+          <div class="Box">
+            <table class="tbl03" style="border-bottom: 2px solid">
+              <colgroup>
+                <col width="23%" />
+                <col width="*" />
+              </colgroup>
+              <tbody>
+                <tr>
+                  <th>LDM문서번호</th>
+                  <td>0000000000060000000414650</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="grid_count">
+              <span style="margin-left: 20%"
+                >계약관리부서 : <strong>GTX본부/자재계약</strong></span
+              >
+              <span style="float: right; margin-right: 20%"
+                >계약부서 : <strong>본사/구매계약파트</strong></span
+              >
+            </div>
+
+            <div class="Grid">
+              <table class="tbl03">
+                <colgroup>
+                  <col width="46%" />
+                  <col width="16%" />
+                  <col width="38%" />
+                </colgroup>
+                <tbody>
+                  <tr>
+                    <th class="doc_title" rowspan="7">
+                      물 품 구 매 변 경 계 약 서
+                    </th>
+                    <th>계약번호</th>
+                    <td>제 2024-3-010-202401-01 호</td>
+                  </tr>
+                  <tr>
+                    <th>관리번호</th>
+                    <td>제 2024-2042 호</td>
+                  </tr>
+                  <tr>
+                    <th>WP코드</th>
+                    <td>155859Y13C</td>
+                  </tr>
+                  <tr>
+                    <th>계약해지</th>
+                    <td>정상</td>
+                  </tr>
+                  <tr>
+                    <th>계약정지</th>
+                    <td>정상</td>
+                  </tr>
+                  <tr>
+                    <th>체불 e 제로 여부</th>
+                    <td>○적용 &nbsp; ●미적용</td>
+                  </tr>
+                  <tr>
+                    <th>공공구매론 등록대상</th>
+                    <td>○적용 &nbsp; ●미적용 &nbsp; ○상환</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <table class="tbl03">
+                <tbody>
+                  <tr>
+                    <th rowspan="14" style="width: 40px">
+                      계<br />약<br />내<br />용
+                    </th>
+                    <th colspan="2" class="alC" style="width: 180px">물품명</th>
+                    <td colspan="4">
+                      공항철도 T2 연결철도 용유차량기지변전소 전력용변압기
+                      제조설치(제1차)
+                    </td>
+                  </tr>
+                  <tr>
+                    <th rowspan="2">변경전<br />계약금액</th>
+                    <th>총</th>
+                    <td colspan="4">
+                      금삼십사억이천구백육십육만삼천육백원 ( \ 3,429,663,600)
+                    </td>
+                  </tr>
+                  <tr>
+                    <th>제 01차</th>
+                    <td colspan="4">
+                      금구억사천일백삼십구만구천오백팔십원 ( \ 941,399,580)
+                    </td>
+                  </tr>
+                  <tr>
+                    <th rowspan="2">증감액</th>
+                    <th>총</th>
+                    <td colspan="4">금원 (\ 0)</td>
+                  </tr>
+                  <tr>
+                    <th>제 01차</th>
+                    <td colspan="4">
+                      금일십팔억오천이십구만일천일백이십사원 (\ 1,850,291,124)
+                    </td>
+                  </tr>
+                  <tr>
+                    <th rowspan="2">변경후<br />계약금액</th>
+                    <th>총</th>
+                    <td colspan="4">
+                      금삼십사억이천구백육십육만삼천육백원 (\ 3,429,663,600)
+                    </td>
+                  </tr>
+                  <tr>
+                    <th>제 01차</th>
+                    <td colspan="4">
+                      금이십칠억구천일백육십구만칠백사원 (\ 2,791,690,704)
+                    </td>
+                  </tr>
+                  <tr>
+                    <th colspan="2">추가계약보증금</th>
+                    <td colspan="4">금원 (\ 0)</td>
+                  </tr>
+                  <tr>
+                    <th colspan="2">지체상금율</th>
+                    <td>0.75 / 1000</td>
+                    <th colspan="2">공공구매 분류</th>
+                    <td>해당없음</td>
+                  </tr>
+                  <tr>
+                    <th colspan="2">물가변동계약 금액조정방법</th>
+                    <td>품목조정율</td>
+                    <th colspan="2"></th>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <th rowspan="2" colspan="2">변경전 납품일자</th>
+                    <td>총 2025-01-31</td>
+                    <th rowspan="2" colspan="2">변경후 납품일자</th>
+                    <td>총 2025-03-31</td>
+                  </tr>
+                  <tr>
+                    <td>제 01차 2024-12-31</td>
+                    <td>제 01차 2024-12-31</td>
+                  </tr>
+                  <tr>
+                    <th colspan="2">납품장소</th>
+                    <td colspan="4">국가철도공단 사업장내 지정장소</td>
+                  </tr>
+                  <tr>
+                    <th colspan="2">기타사항</th>
+                    <td colspan="4">
+                      <textarea rows="3" readonly>
+붙임서류를 제외한 모든 계약조건은 당초계약과 동일하며 별도로 첨부하지 않습니다.</textarea
+                      >
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <table class="tbl03">
+                <tbody>
+                  <tr>
+                    <th colspan="4" class="alL">
+                      하자담보책임(복합공종의 경우 공종별 구분 기재)
+                    </th>
+                  </tr>
+                  <tr>
+                    <th>공종</th>
+                    <th>공종별 계약금액</th>
+                    <th>하자보수 보증금율(%) 및 금액</th>
+                    <th>하자담보 책임기간</th>
+                  </tr>
+                  <tr></tr>
+                </tbody>
+              </table>
+
+              <table class="tbl03">
+                <tbody>
+                  <tr>
+                    <td>
+                      <textarea readonly>
+국가철도공단과 계약상대자는 상호 대등한 입장에서 붙임의계약문서에 의하여 위의 물품에 대한 구매(제조)계약을 체결하고 신의에 따라 성실히 계약상의 의무를 이행할 것을 확약한다.
+                      </textarea>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <table class="tbl03">
+                <tbody>
+                  <tr>
+                    <th style="width: 90px">
+                      <button
+                        class="btn_t2"
+                        type="button"
+                        onclick="openAttachmentPopup()"
+                      >
+                        붙임서류
+                      </button>
+                    </th>
+                    <td>
+                      변경계약요청문서 ,변경계약요청문서 ,변경계약요청문서
+                      ,변경계약요청문서 ,변경계약요청문서 ,변경계약요청문서
+                      ,변경계약요청문서 ,변경계약요청문서 ,변경계약요청문서
+                      ,변경계약요청문서 ,변경계약요청문서 ,변경계약요청문서
+                      ,변경계약요청문서 ,변경계약요청문서 각 1부.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td colspan="2" class="alC">2024년 03월 27일</td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <table class="tbl03">
+                <tbody>
+                  <tr>
+                    <th rowspan="3" style="width: 90px">
+                      계약자<br />(대표자)<br />지분율 : 100%
+                    </th>
+                    <th style="width: 120px">상호또는법인</th>
+                    <td>일진전기 주식회사</td>
+                    <th style="width: 120px">사업자등록번호</th>
+                    <td>1248667922</td>
+                  </tr>
+                  <tr>
+                    <th>대표자</th>
+                    <td>황수 (인)</td>
+                    <th>전화번호</th>
+                    <td>02-3777-8226</td>
+                  </tr>
+                  <tr>
+                    <th>주소</th>
+                    <td colspan="3">경기도 화성시 만년로 905-17 (안녕동)</td>
+                  </tr>
+                  <tr>
+                    <th>국가철도공단</th>
+                    <td colspan="4">
+                      계약담당 성영석
+                      <img
+                        src="{{ asset_base }}/images/sub/sign_img.png"
+                        alt="직인"
+                        style="
+                          height: 56px;
+                          vertical-align: middle;
+                          margin-left: 16px;
+                        "
+                      />
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="bottom-actions" style="margin-right: 10px">
+                <button class="btn_t2" type="button">계약자정보변경요청</button>
+                <button
+                  class="btn_t2"
+                  type="button"
+                  padding
+                  onclick="window.location.href='{% url 'contract_list' %}'"
+                >
+                  목록
+                </button>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <aside>
+        <h4>바로가기메뉴</h4>
+        <ul>
+          <li><a class="quickmenu01" href="#none">계약담당자</a></li>
+          <li><a class="quickmenu02" href="#none">실적증명서 발급</a></li>
+          <li><a class="quickmenu03" href="#none">보안솔루션 설치</a></li>
+          <li><a class="quickmenu04" href="#none">자료실</a></li>
+          <li><a class="quickmenu05" href="#none">도움말</a></li>
+        </ul>
+      </aside>
+    </section>
+
+    <footer>
+      <div class="fl">
+        <ul>
+          <li><a href="#none">이용약관</a></li>
+          <li><a href="#none">고객10훈</a></li>
+          <li>
+            <a href="{{ asset_base }}/spt/bbs/faqList.do?menuNo=63000">FAQ</a>
+          </li>
+          <li>
+            <a href="{{ asset_base }}/spt/bbs/qnaList.do?menuNo=62000"
+              >Q&amp;A</a
+            >
+          </li>
+          <li>
+            <a href="#none"><strong>개인정보처리방침</strong></a>
+          </li>
+          <li>
+            <span class="blue">HelpDesk</span>
+            <strong>042)607-5114,5115</strong>
+          </li>
+        </ul>
+        <p>Copyright ⓒ KOREA NATIONAL RAILWAY. All rights reserved.</p>
+      </div>
+      <div class="fr">
+        <a href="https://www.g2b.go.kr" target="_blank"
+          ><img
+            src="{{ asset_base }}/images/common/bottom_banner01.png"
+            alt="나라장터로고"
+        /></a>
+        <a
+          href="https://www.ftc.go.kr/info/bizinfo/stdContractList.jsp"
+          target="_blank"
+          ><img
+            src="{{ asset_base }}/images/common/bottom_banner02.png"
+            alt="공정거래위원회로고"
+        /></a>
+        <a href="https://www.kr.or.kr/sub/info.do?m=09020201" target="_blank"
+          ><img
+            src="{{ asset_base }}/images/common/bottom_banner03.png"
+            alt="공익신고센터"
+        /></a>
+        <select
+          name="openMenu"
+          onchange="
+            if (this.value) {
+              window.open(this.value);
+            }
+            this.selectedIndex = 0;
+          "
+        >
+          <option selected="selected">업무관련사이트</option>
+          <option value="https://www.g2b.go.kr/">나라장터</option>
+          <option value="https://www.kr.or.kr/Main.do">국가철도공단</option>
+          <option value="https://cpms.krnetwork.or.kr/">CPMS</option>
+          <option value="https://www.smpp.go.kr/">공공구매론</option>
+          <option value="https://h.kr.or.kr/">원격지원</option>
+        </select>
+      </div>
+    </footer>
+
+    <div
+      id="popupBackdrop"
+      class="popup-backdrop"
+      onclick="closeAttachmentPopup()"
+    ></div>
+    <div
+      id="attachmentPopup"
+      class="popup-panel"
+      role="dialog"
+      aria-modal="true"
+      aria-label="첨부파일 조회"
+    >
+      <div class="popup-head"><span class="mark">▸</span>첨부파일 조회</div>
+      <div class="popup-body">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 42%">문서명</th>
+              <th>첨부파일</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>계약요청문서</td>
+              <td>2. 제작공정표_00.xlsx</td>
+            </tr>
+            <tr>
+              <td>계약요청문서</td>
+              <td>결재문서본문.hwx</td>
+            </tr>
+            <tr>
+              <td>계약요청문서</td>
+              <td>4. 계약변경사유서(철도용개폐장치).pdf</td>
+            </tr>
+            <tr>
+              <td>계약요청문서</td>
+              <td>6. 차수내역서등록_용유 TR_2차.xls</td>
+            </tr>
+            <tr>
+              <td>계약요청문서</td>
+              <td>5. 총계약내역서등록_용유 TR.xls</td>
+            </tr>
+            <tr>
+              <td>계약요청문서</td>
+              <td>1. 계약변경요청서(전력용TR).pdf</td>
+            </tr>
+            <tr>
+              <td>계약요청문서</td>
+              <td>7.예정공정표(공항철도부대공사).pdf</td>
+            </tr>
+            <tr>
+              <td>계약요청문서</td>
+              <td>3. 계약변경동의서(전력용TR).pdf</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="popup-close">
+          <button class="btn_t2" type="button" onclick="closeAttachmentPopup()">
+            닫기
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="text/javascript">
+      function openAttachmentPopup() {
+        document.getElementById("popupBackdrop").style.display = "block";
+        document.getElementById("attachmentPopup").style.display = "block";
+      }
+      function closeAttachmentPopup() {
+        document.getElementById("popupBackdrop").style.display = "none";
+        document.getElementById("attachmentPopup").style.display = "none";
+      }
+      var hms = "{{ server_time }}".split(":");
+      var hour = parseInt(hms[0], 10);
+      var minute = parseInt(hms[1], 10);
+      var second = parseInt(hms[2], 10);
+      setInterval(function () {
+        second += 1;
+        if (second === 60) {
+          second = 0;
+          minute += 1;
+        }
+        if (minute === 60) {
+          minute = 0;
+          hour += 1;
+        }
+        $(".hms").html(
+          ("0" + hour).slice(-2) +
+            ":" +
+            ("0" + minute).slice(-2) +
+            ":" +
+            ("0" + second).slice(-2),
+        );
+      }, 1000);
+    </script>
+  </body>
+</html>

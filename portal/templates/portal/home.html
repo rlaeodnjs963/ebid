@@ -1,0 +1,136 @@
+<!DOCTYPE HTML>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>국가철도공단 KR전자조달시스템</title>
+<meta http-equiv="X-UA-Compatible" content="IE=Edge"/>
+<meta name="description" content="입찰공고, 개찰 및 낙찰결과, 공개견적, 매뉴얼 등 제공."/>
+<meta name="keywords" content="국가철도공단, KR, 전자조달"/>
+<meta http-equiv="Expires" content="0">
+<meta http-equiv="Pragma" content="no-cache">
+<link rel="shortcut icon" href="https://kr.or.kr/images/common/kr.ico" />
+<link rel="stylesheet" type="text/css" href="{{ asset_base }}/css/base.css">
+<link rel="stylesheet" type="text/css" href="{{ asset_base }}/css/main.css">
+<link rel="stylesheet" type="text/css" href="{{ asset_base }}/css/sub.css">
+<link rel="stylesheet" type="text/css" href="{{ asset_base }}/css/jquery-ui-1.11.4.custom.min.css" />
+<script type="text/javascript" src="{{ asset_base }}/js/jquery-1.12.0.min.js"></script>
+<script type="text/javascript" src="{{ asset_base }}/js/jquery-ui-1.11.4.custom.min.js"></script>
+<script type="text/javascript" src="{{ asset_base }}/js/visual_rolling.js"></script>
+<script type="text/javascript" src="{{ asset_base }}/js/tab_script.js"></script>
+</head>
+{% include "portal/_main_content.html" %}
+<script type="text/javascript">
+var ASSET = "{{ asset_base }}";
+function menuView(flg, el) {
+	$('.GNB_sub_menu').hide();
+	if (flg) $(el).find('.GNB_sub_menu').show();
+}
+function menuAllView(flag) {
+	if (flag === 'D') {
+		if (!$('.all_menu_bg').hasClass('active')) {
+			$('.all_menu').slideDown('fast');
+			$('.all_menu_bg').addClass('active');
+			$('.all_menu_bg').show();
+		}
+	} else if (flag === 'U') {
+		$('.all_menu').slideUp('fast');
+		$('.all_menu_bg').removeClass('active');
+		$('.all_menu_bg').hide();
+	} else {
+		if ($('.all_menu_bg').hasClass('active')) {
+			$('.all_menu').slideToggle('fast');
+			$('.all_menu_bg').removeClass('active');
+			$('.all_menu_bg').hide();
+		} else {
+			$('.all_menu').slideToggle('fast');
+			$('.all_menu_bg').addClass('active');
+			$('.all_menu_bg').show();
+		}
+	}
+}
+function fnOpenHelp(path) {
+	window.open(ASSET + path, '', 'width=900,height=700,scrollbars=yes');
+}
+function fnDownManual(path) {
+	window.location.href = ASSET + path;
+}
+function improve() {
+	window.open('https://siljerk.kr.or.kr');
+}
+function clause() {
+	window.open(ASSET + '/html/clause.html', '', 'width=700,height=585,top=150,left=100,scrollbars=yes');
+}
+function policy() {
+	window.open('https://www.kr.or.kr/sub/info.do?m=09160201');
+}
+function customer() {
+	window.open(ASSET + '/html/customer10.html', '', 'width=715,height=585,top=150,left=100,scrollbars=yes');
+}
+function openMenu() {
+	var sel = document.querySelector('select[name="openMenu"]');
+	if (sel && sel.value) window.open(sel.value);
+	sel.selectedIndex = 0;
+}
+function entLogin() {}
+function openNoticePopUp() { alert('공지 상세는 원본 사이트에서 확인할 수 있습니다.'); }
+function openBidPlanPopUp() { alert('발주계획 상세는 원본 사이트에서 확인할 수 있습니다.'); }
+function openStndrdPopUp() { alert('사전규격공개 상세는 원본 사이트에서 확인할 수 있습니다.'); }
+function openBidPopUp() { alert('입찰공고 상세는 원본 사이트에서 확인할 수 있습니다.'); }
+function openBidOpengPopUp() { alert('개찰결과 상세는 원본 사이트에서 확인할 수 있습니다.'); }
+function openScsbidPopUp() { alert('낙찰결과 상세는 원본 사이트에서 확인할 수 있습니다.'); }
+function openEstmtPopUp() { alert('공개견적 상세는 원본 사이트에서 확인할 수 있습니다.'); }
+function fnOpenKrn() { alert('나라장터 연계 화면은 원본 사이트에서 이용하세요.'); }
+function openPurCst() {
+	window.open('{{ asset_base }}/pur/cst/purCst.do', 'purCst', 'top=0,left=0,width=1100,height=750,toolbar=no,menubar=no,status=no,scrollbars=yes,resizable=yes');
+}
+function frm_cont1_search() { alert('로그인하십시오.'); }
+function frm_cont2_search() {
+	{% if is_logged_in %}
+	window.location.href = "{% url 'contract_list' %}";
+	{% else %}
+	alert('로그인하십시오.');
+	{% endif %}
+}
+function frm_cont3_search() { alert('로그인하십시오.'); }
+function frm_cont4_search() { alert('로그인하십시오.'); }
+function frm_cont5_search() { alert('로그인하십시오.'); }
+
+var ymd = '{{ server_date }}';
+var nextYmd = '{{ next_date }}';
+var hms = '{{ server_time }}'.split(':');
+var hour = parseInt(hms[0], 10);
+var minute = parseInt(hms[1], 10);
+var second = parseInt(hms[2], 10);
+setInterval(function timer() {
+	second = parseInt(second, 10) + 1;
+	if (second === 60) {
+		second = 0;
+		minute = parseInt(minute, 10) + 1;
+	}
+	if (minute === 60) {
+		minute = 0;
+		hour = parseInt(hour, 10) + 1;
+	}
+	if (hour === 24) {
+		hour = 0;
+		$('.ymd').html(nextYmd);
+	}
+	hour = hour < 10 ? '0' + parseInt(hour, 10) : hour;
+	minute = minute < 10 ? '0' + parseInt(minute, 10) : minute;
+	second = second < 10 ? '0' + parseInt(second, 10) : second;
+	$('.hms').html(hour + ':' + minute + ':' + second);
+}, 1000);
+
+$('.server_time1').on('click', function() {
+	if ($('.server_time2')[0].style.top === '0px') {
+		$('.server_time2')[0].style.top = '-100px';
+	} else {
+		$('.server_time2')[0].style.top = '0px';
+	}
+});
+$('.server_time2').on('click', function() {
+	$(this)[0].style.top = '-100px';
+});
+</script>
+</body>
+</html>
