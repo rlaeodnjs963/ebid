@@ -25,7 +25,20 @@ SECRET_KEY = 'django-insecure-(au@78roj2h5o%f=177)tq7rpajtt96mm9g+sp9k+3(p+8j*$0
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['localhost', '127.0.0.1', 'testserver', '*']
+ALLOWED_HOSTS = [
+    'localhost',
+    '127.0.0.1',
+    'testserver',
+    'ebid.kr',
+    'www.ebid.kr',
+]
+
+# HTTPS 배포 시 POST 요청의 Origin/Referer 검사에 사용됩니다.
+# https://docs.djangoproject.com/en/stable/ref/settings/#csrf-trusted-origins
+CSRF_TRUSTED_ORIGINS = [
+    'https://ebid.kr',
+    'https://www.ebid.kr',
+]
 
 
 # Application definition

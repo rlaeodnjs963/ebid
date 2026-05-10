@@ -1,1 +1,1 @@
-web: gunicorn ebid.wsgi
+web: python manage.py migrate && gunicorn kogas.wsgi --bind 0.0.0.0:$PORT
