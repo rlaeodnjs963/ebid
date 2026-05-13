@@ -190,12 +190,15 @@
           <p class="input_comment01">
             ※ 전자보증증권이 필요한 경우 발급시기는 업체확인 이후부터 이며
             나라장터 조회 번호는 :
-            <strong>2024-3-010-000000-01</strong>(총계약번호)입니다.
+            <strong>{{ contract.g2b_ref }}</strong>(총계약번호)입니다.
           </p>
           <div class="Btn_Group1">
             <button class="btn_t1" type="button">공동협정서</button>
             <button class="btn_t2" type="button">계약서 다운로드</button>
             <button class="btn_t2" type="button">보증서</button>
+            {% if contract.show_secret_nda_button %}
+            <button class="btn_t1" type="button">비밀유지서약서 확인</button>
+            {% endif %}
           </div>
         </article>
 
@@ -209,17 +212,17 @@
               <tbody>
                 <tr>
                   <th>LDM문서번호</th>
-                  <td>0000000000060000000414650</td>
+                  <td>{{ contract.ldm_no }}</td>
                 </tr>
               </tbody>
             </table>
 
             <div class="grid_count">
               <span style="margin-left: 20%"
-                >계약관리부서 : <strong>GTX본부/자재계약</strong></span
+                >계약관리부서 : <strong>{{ contract.manage_dept }}</strong></span
               >
               <span style="float: right; margin-right: 20%"
-                >계약부서 : <strong>본사/구매계약파트</strong></span
+                >계약부서 : <strong>{{ contract.contract_dept }}</strong></span
               >
             </div>
 
@@ -233,18 +236,25 @@
                 <tbody>
                   <tr>
                     <th class="doc_title" rowspan="7">
+                      {% if contract.doc_title_longterm %}
+                      물 품 구 매 계 약 서<br />
+                      ( 장 기 계 속 계 약 )
+                      {% else %}
                       물 품 구 매 변 경 계 약 서
+                      {% endif %}
                     </th>
                     <th>계약번호</th>
-                    <td>제 2024-3-010-202401-01 호</td>
+                    <td>
+                      제&nbsp;&nbsp;{{ contract.contract_no }}&nbsp;&nbsp;호
+                    </td>
                   </tr>
                   <tr>
                     <th>관리번호</th>
-                    <td>제 2024-2042 호</td>
+                    <td>제&nbsp;&nbsp;{{ contract.manage_no }}&nbsp;&nbsp;호</td>
                   </tr>
                   <tr>
                     <th>WP코드</th>
-                    <td>155859Y13C</td>
+                    <td>{{ contract.wp_code }}</td>
                   </tr>
                   <tr>
                     <th>계약해지</th>
@@ -265,6 +275,7 @@
                 </tbody>
               </table>
 
+              {% if contract.form_layout == "change" %}
               <table class="tbl03">
                 <tbody>
                   <tr>
@@ -272,51 +283,38 @@
                       계<br />약<br />내<br />용
                     </th>
                     <th colspan="2" class="alC" style="width: 180px">물품명</th>
-                    <td colspan="4">
-                      공항철도 T2 연결철도 용유차량기지변전소 전력용변압기
-                      제조설치(제1차)
-                    </td>
+                    <td colspan="4">{{ contract.item_name }}</td>
                   </tr>
                   <tr>
                     <th rowspan="2">변경전<br />계약금액</th>
                     <th>총</th>
-                    <td colspan="4">
-                      금삼십사억이천구백육십육만삼천육백원 ( \ 3,429,663,600)
-                    </td>
+                    <td colspan="4">{{ contract.before_total_line }}</td>
                   </tr>
                   <tr>
-                    <th>제 01차</th>
-                    <td colspan="4">
-                      금구억사천일백삼십구만구천오백팔십원 ( \ 941,399,580)
-                    </td>
+                    <th>제 {{ contract.round_label }}차</th>
+                    <td colspan="4">{{ contract.before_round_line }}</td>
                   </tr>
                   <tr>
                     <th rowspan="2">증감액</th>
                     <th>총</th>
-                    <td colspan="4">금원 (\ 0)</td>
+                    <td colspan="4">{{ contract.add_total_line }}</td>
                   </tr>
                   <tr>
-                    <th>제 01차</th>
-                    <td colspan="4">
-                      금일십팔억오천이십구만일천일백이십사원 (\ 1,850,291,124)
-                    </td>
+                    <th>제 {{ contract.round_label }}차</th>
+                    <td colspan="4">{{ contract.add_round_line }}</td>
                   </tr>
                   <tr>
                     <th rowspan="2">변경후<br />계약금액</th>
                     <th>총</th>
-                    <td colspan="4">
-                      금삼십사억이천구백육십육만삼천육백원 (\ 3,429,663,600)
-                    </td>
+                    <td colspan="4">{{ contract.after_total_line }}</td>
                   </tr>
                   <tr>
-                    <th>제 01차</th>
-                    <td colspan="4">
-                      금이십칠억구천일백육십구만칠백사원 (\ 2,791,690,704)
-                    </td>
+                    <th>제 {{ contract.round_label }}차</th>
+                    <td colspan="4">{{ contract.after_round_line }}</td>
                   </tr>
                   <tr>
                     <th colspan="2">추가계약보증금</th>
-                    <td colspan="4">금원 (\ 0)</td>
+                    <td colspan="4">{{ contract.extra_deposit_line }}</td>
                   </tr>
                   <tr>
                     <th colspan="2">지체상금율</th>
@@ -332,13 +330,19 @@
                   </tr>
                   <tr>
                     <th rowspan="2" colspan="2">변경전 납품일자</th>
-                    <td>총 2025-01-31</td>
+                    <td>총 {{ contract.delivery_before_total }}</td>
                     <th rowspan="2" colspan="2">변경후 납품일자</th>
-                    <td>총 2025-03-31</td>
+                    <td>총 {{ contract.delivery_after_total }}</td>
                   </tr>
                   <tr>
-                    <td>제 01차 2024-12-31</td>
-                    <td>제 01차 2024-12-31</td>
+                    <td>
+                      제 {{ contract.round_label }}차
+                      {{ contract.delivery_before_round }}
+                    </td>
+                    <td>
+                      제 {{ contract.round_label }}차
+                      {{ contract.delivery_after_round }}
+                    </td>
                   </tr>
                   <tr>
                     <th colspan="2">납품장소</th>
@@ -347,13 +351,66 @@
                   <tr>
                     <th colspan="2">기타사항</th>
                     <td colspan="4">
-                      <textarea rows="3" readonly>
-붙임서류를 제외한 모든 계약조건은 당초계약과 동일하며 별도로 첨부하지 않습니다.</textarea
-                      >
+                      <textarea rows="3" readonly>{{ contract.notes }}</textarea>
                     </td>
                   </tr>
                 </tbody>
               </table>
+              {% else %}
+              <table class="tbl03">
+                <tbody>
+                  <tr>
+                    <th rowspan="10" style="width: 40px">
+                      계<br />약<br />내<br />용
+                    </th>
+                    <th colspan="2" class="alC" style="width: 180px">물품명</th>
+                    <td colspan="4">{{ contract.item_name }}</td>
+                  </tr>
+                  <tr>
+                    <th colspan="2" class="alC">계약금액</th>
+                    <td colspan="4">{{ contract.lt_contract_line }}</td>
+                  </tr>
+                  <tr>
+                    <th colspan="2" class="alC">총제조부기금액</th>
+                    <td colspan="4">
+                      {{ contract.lt_total_manufacturing_line }}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th colspan="2" class="alC">계약보증금</th>
+                    <td colspan="4">{{ contract.lt_deposit_line }}</td>
+                  </tr>
+                  <tr>
+                    <th colspan="2">지체상금율</th>
+                    <td>0.75 / 1000</td>
+                    <th colspan="2">공공구매<br />분류</th>
+                    <td>해당없음</td>
+                  </tr>
+                  <tr>
+                    <th colspan="2">물가변동계약<br />금액조정방법</th>
+                    <td colspan="4">품목조정율</td>
+                  </tr>
+                  <tr>
+                    <th colspan="2">납품일자</th>
+                    <td colspan="4">{{ contract.lt_delivery_date }}</td>
+                  </tr>
+                  <tr>
+                    <th colspan="2">총납품일자</th>
+                    <td colspan="4">{{ contract.lt_total_delivery_date }}</td>
+                  </tr>
+                  <tr>
+                    <th colspan="2">납품장소</th>
+                    <td colspan="4">국가철도공단 사업장내 지정장소</td>
+                  </tr>
+                  <tr>
+                    <th colspan="2">기타사항</th>
+                    <td colspan="4">
+                      <textarea rows="3" readonly>{{ contract.notes }}</textarea>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              {% endif %}
 
               <table class="tbl03">
                 <tbody>
@@ -376,9 +433,7 @@
                 <tbody>
                   <tr>
                     <td>
-                      <textarea readonly>
-국가철도공단과 계약상대자는 상호 대등한 입장에서 붙임의계약문서에 의하여 위의 물품에 대한 구매(제조)계약을 체결하고 신의에 따라 성실히 계약상의 의무를 이행할 것을 확약한다.
-                      </textarea>
+                      <textarea readonly>{{ contract.pledge_clause }}</textarea>
                     </td>
                   </tr>
                 </tbody>
@@ -396,16 +451,10 @@
                         붙임서류
                       </button>
                     </th>
-                    <td>
-                      변경계약요청문서 ,변경계약요청문서 ,변경계약요청문서
-                      ,변경계약요청문서 ,변경계약요청문서 ,변경계약요청문서
-                      ,변경계약요청문서 ,변경계약요청문서 ,변경계약요청문서
-                      ,변경계약요청문서 ,변경계약요청문서 ,변경계약요청문서
-                      ,변경계약요청문서 ,변경계약요청문서 각 1부.
-                    </td>
+                    <td>{{ contract.attachment_list_text }}</td>
                   </tr>
                   <tr>
-                    <td colspan="2" class="alC">2024년 03월 27일</td>
+                    <td colspan="2" class="alC">{{ contract.sign_date }}</td>
                   </tr>
                 </tbody>
               </table>
@@ -425,7 +474,7 @@
                     <th>대표자</th>
                     <td>황수 (인)</td>
                     <th>전화번호</th>
-                    <td>02-3777-8226</td>
+                    <td>{{ contract.phone }}</td>
                   </tr>
                   <tr>
                     <th>주소</th>
@@ -434,7 +483,7 @@
                   <tr>
                     <th>국가철도공단</th>
                     <td colspan="4">
-                      계약담당 성영석
+                      <strong>{{ contract.sign_officer }}</strong>
                       <img
                         src="{{ asset_base }}/images/sub/sign_img.png"
                         alt="직인"
@@ -453,7 +502,6 @@
                 <button
                   class="btn_t2"
                   type="button"
-                  padding
                   onclick="window.location.href='{% url 'contract_list' %}'"
                 >
                   목록
@@ -558,38 +606,12 @@
             </tr>
           </thead>
           <tbody>
+            {% for row in contract.popup_file_rows %}
             <tr>
-              <td>계약요청문서</td>
-              <td>2. 제작공정표_00.xlsx</td>
+              <td>{{ row.doc }}</td>
+              <td>{{ row.file }}</td>
             </tr>
-            <tr>
-              <td>계약요청문서</td>
-              <td>결재문서본문.hwx</td>
-            </tr>
-            <tr>
-              <td>계약요청문서</td>
-              <td>4. 계약변경사유서(철도용개폐장치).pdf</td>
-            </tr>
-            <tr>
-              <td>계약요청문서</td>
-              <td>6. 차수내역서등록_용유 TR_2차.xls</td>
-            </tr>
-            <tr>
-              <td>계약요청문서</td>
-              <td>5. 총계약내역서등록_용유 TR.xls</td>
-            </tr>
-            <tr>
-              <td>계약요청문서</td>
-              <td>1. 계약변경요청서(전력용TR).pdf</td>
-            </tr>
-            <tr>
-              <td>계약요청문서</td>
-              <td>7.예정공정표(공항철도부대공사).pdf</td>
-            </tr>
-            <tr>
-              <td>계약요청문서</td>
-              <td>3. 계약변경동의서(전력용TR).pdf</td>
-            </tr>
+            {% endfor %}
           </tbody>
         </table>
         <div class="popup-close">
