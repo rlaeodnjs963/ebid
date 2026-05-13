@@ -8,14 +8,16 @@ from django.utils import timezone
 def _common_context(request: HttpRequest) -> dict:
     now = timezone.localtime()
     next_day = (now + timedelta(days=1)).strftime("%Y.%m.%d")
-    business_no = request.session.get("business_no", "")
+    session_business_no = request.session.get("business_no", "")
+    # 화면 표시명은 원본과 동일하게 고정(입력한 사업자번호는 세션에만 보관)
+    display_name = "일진전기" if session_business_no else ""
     return {
         "asset_base": "https://ebid.kr.or.kr",
         "server_date": now.strftime("%Y.%m.%d"),
         "next_date": next_day,
         "server_time": now.strftime("%H:%M:%S"),
-        "is_logged_in": bool(business_no),
-        "business_no": business_no,
+        "is_logged_in": bool(session_business_no),
+        "business_no": display_name,
     }
 
 
